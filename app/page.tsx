@@ -28,17 +28,18 @@ export default async function HomePage() {
           Felsefe terimlerini tek aramada bulun
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-muted-foreground">
-          Dört Türkçe felsefe sözlüğünden {tr(stats.entries)} girdi: tanımlar,
-          yabancı karşılıklar ve sözlükler arası karşılaştırma.
+          Dört Türkçe felsefe sözlüğünden {tr(stats.entries)} girdi. Bir terimi
+          aradığınızda tüm sözlüklerdeki tanımlarını yan yana görürsünüz.
         </p>
         <div className="mx-auto mt-8 max-w-xl">
           <SearchBox size="lg" autoFocus />
           <p className="mt-3 text-xs text-muted-foreground">
-            Arama Türkçe karakter duyarsızdır — <em>ozgurluk</em>,{" "}
-            <em>Özgürlük</em> ile aynı sonucu verir. Hızlı erişim için{" "}
+            Arama Türkçe karakter duyarsızdır; <em>ozgurluk</em> ile{" "}
+            <em>Özgürlük</em> aynı sonucu verir. Aramaya gitmek için{" "}
             <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-sans">
               /
-            </kbd>
+            </kbd>{" "}
+            tuşuna basın.
           </p>
         </div>
       </section>

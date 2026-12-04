@@ -23,7 +23,7 @@ export async function generateMetadata({
   if (!dict) return { title: "Sözlük bulunamadı" }
   return {
     title: dict.title,
-    description: `${dict.title} — ${dict.author ?? ""} · terim listesi.`,
+    description: `${dict.title}${dict.author ? ` — ${dict.author}` : ""} · terim listesi.`,
   }
 }
 

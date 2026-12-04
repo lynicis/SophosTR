@@ -131,7 +131,7 @@ export function SearchBox({
         autoFocus={autoFocus}
         autoComplete="off"
         enterKeyHint="search"
-        placeholder="Terim ara — örn. aksiyom, aporia, bilinç…"
+        placeholder="Terim ara: aksiyom, aporia, bilinç…"
         aria-label="Terim ara"
         role="combobox"
         aria-expanded={open}

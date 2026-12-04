@@ -53,7 +53,7 @@ export default async function SearchPage({
             className="mx-auto size-8 text-muted-foreground"
           />
           <p className="mt-3 text-muted-foreground">
-            Aradığınız terim bulunamadı. Yazımı kontrol edip yeniden deneyin.
+            Aradığınız terim bulunamadı. Yazımı kontrol edin.
           </p>
           {result.suggestions.length > 0 && (
             <div className="mt-4">
@@ -72,8 +72,7 @@ export default async function SearchPage({
             </div>
           )}
           <p className="mt-4 text-xs text-muted-foreground/70">
-            Arama tanım metinlerinde de yapılır; terimin yalnızca bir bölümünü
-            yazmayı deneyin.
+            Arama tanımlarda da çalışır. Terimin bir bölümünü yazmayı deneyin.
           </p>
         </div>
       )}

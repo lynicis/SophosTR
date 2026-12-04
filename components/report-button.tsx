@@ -12,7 +12,7 @@ export function ReportButton({ entry }: { entry: TermEntry }) {
     `**Sözlük:** ${entry.dictionary_title}${entry.author ? ` — ${entry.author}` : ""}`,
     `**Girdi:** #${entry.id}${entry.page ? ` (s. ${entry.page})` : ""}`,
     "",
-    "**Sorun türü:** içerik düzeltmesi / site hatası olanı seçin",
+    "**Sorun türü:** içerik düzeltmesi ya da site hatası (uygun olanı seçin)",
     "",
     "**Açıklama:**",
     "<!-- Neyin yanlış olduğu: OCR hatası, eksik ya da hatalı tanım, çalışmayan bağlantı… -->",

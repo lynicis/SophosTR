@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1 className="mt-4 font-serif text-2xl font-semibold tracking-tight">
         Aradığınız sayfa bulunamadı
       </h1>
-      <p className="mt-2 text-muted-foreground">Bir terim aramayı deneyin.</p>
+      <p className="mt-2 text-muted-foreground">Bir terim arayın.</p>
       <div className="mx-auto mt-6 max-w-md">
         <SearchBox />
       </div>

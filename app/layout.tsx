@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s — Sophos",
   },
   description:
-    "Dört Türkçe felsefe sözlüğünden derlenen terimler: tanımlar, yabancı karşılıklar ve sözlükler arası karşılaştırma.",
+    "Dört Türkçe felsefe sözlüğünden derlenen terimler. Aynı terimin farklı sözlüklerdeki tanımını ve yabancı karşılığını yan yana görün.",
 }
 
 export default function RootLayout({
