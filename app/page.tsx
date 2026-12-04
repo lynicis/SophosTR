@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, BookOpen } from "lucide-react"
 
@@ -21,6 +22,15 @@ export default async function HomePage() {
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
       {/* Hero */}
       <section className="pt-16 pb-12 text-center sm:pt-24">
+        <Image
+          src="/icon.svg"
+          alt=""
+          width={64}
+          height={64}
+          unoptimized
+          loading="eager"
+          className="mx-auto mb-4"
+        />
         <p className="mb-3 text-xs font-medium tracking-[0.25em] text-primary uppercase">
           Sophos
         </p>
