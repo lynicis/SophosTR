@@ -22,12 +22,30 @@ bun run dev
 embeddings locally with `Xenova/multilingual-e5-small` (384 dims, cached under `~/.cache/huggingface`)
 and stores them as `vector(384)` with an HNSW cosine index.
 
+## Running with vinext
+
+The app also runs on [vinext](https://vinext.dev), a Vite-based reimplementation of the Next.js API
+surface. Both toolchains are installed and share the same `app/`, `components/`, and `lib/` sources;
+no application code was changed for the migration.
+
+```bash
+bun run dev:vinext     # vite dev on port 3001
+bun run build:vinext   # production build into dist/
+bun run start:vinext   # serve the production build
+```
+
+The existing `bun run dev`, `build`, and `start` scripts still use Next.js, so you can compare the
+two toolchains side by side. `vite.config.ts` contains the vinext plugin; `next.config.ts` is still
+read by vinext for Next.js configuration. Generated output (`dist/`, `.vinext/`) is gitignored.
+
 ## What's inside
 
 - `/` — search-first home with Günün Terimi (deterministic daily pick) and dictionary cards
 - `/search?q=` — diacritics-insensitive search: exact headword matches, prefix matches,
   definition full-text (weighted `tsvector`), trigram "did you mean", and pgvector
   "anlamca benzer terimler"
+- search box typeahead (`/api/suggest`) — as-you-type term recommendations with dictionary
+  badges: word-start prefix matches with trigram fallback for typos; keyboard and ARIA combobox
 - `/term/[headword]` — every entry for a term across dictionaries: definitions, foreign-language
   equivalents, `bkz.` cross-references, page numbers, and pgvector nearest terms
 - `/dictionary/[id]` — alphabetical browse with Turkish letter tabs and pagination
