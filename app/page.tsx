@@ -2,7 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, BookOpen } from "lucide-react"
 
-import { DictionaryBadge } from "@/components/dictionary-badge"
+import { DictionaryBadge, dictionaryLabel } from "@/components/dictionary-badge"
 import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
 import { getDictionaries, getStats, getWordOfDay } from "@/lib/db"
@@ -38,9 +38,9 @@ export default async function HomePage() {
           Felsefe terimlerini tek aramada bulun
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-muted-foreground">
-          Dört Türkçe felsefe sözlüğünden {tr(stats.entries)} girdi. Arama,
-          eşleşen terimleri kısa tanımlarıyla listeler; sözlüklerdeki tanımları
-          yan yana görmek için terim sayfasına gidin.
+          Türkçe felsefe sözlüğünden {tr(stats.entries)} girdi. Arama,
+          eşleşen terimleri kısa tanımlarıyla listeler; tanımı ve yabancı
+          karşılığını görmek için terim sayfasına gidin.
         </p>
         <div className="mx-auto mt-8 max-w-xl">
           <SearchBox size="lg" autoFocus />
@@ -77,9 +77,6 @@ export default async function HomePage() {
             <p className="mt-3 line-clamp-3 text-left leading-relaxed text-muted-foreground">
               {wordOfDay.definition}
             </p>
-            <p className="mt-3 text-xs text-muted-foreground">
-              {wordOfDay.dictionary_title}
-            </p>
           </TermLink>
         </section>
       )}
@@ -89,7 +86,7 @@ export default async function HomePage() {
         <div className="mb-4 flex items-center gap-2">
           <BookOpen aria-hidden className="size-4 text-muted-foreground" />
           <h2 className="font-serif text-2xl font-semibold tracking-tight">
-            Sözlükler
+            Sözlük
           </h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -101,11 +98,10 @@ export default async function HomePage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-serif text-lg leading-snug font-semibold tracking-tight group-hover:text-primary">
-                  {d.title}
+                  {dictionaryLabel(d.id)}
                 </h3>
                 <DictionaryBadge id={d.id} />
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{d.author}</p>
               <p className="mt-3 text-xs text-muted-foreground">
                 {tr(d.count)} girdi
               </p>
@@ -115,12 +111,11 @@ export default async function HomePage() {
       </section>
 
       {/* Stats */}
-      <section className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <section className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {[
           { value: tr(stats.entries), label: "girdi" },
           { value: tr(stats.terms), label: "farklı terim" },
           { value: tr(stats.foreign_terms), label: "yabancı karşılık" },
-          { value: tr(stats.dictionaries), label: "sözlük" },
         ].map((s) => (
           <div
             key={s.label}

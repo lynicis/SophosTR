@@ -1,7 +1,7 @@
 # Sophos — Türkçe Felsefe Terimleri Sözlüğü
 
 Next.js website for the [SophosTR dataset](https://github.com/lynicis/SophosTR-dataset).
-Search covers the REMOVED and the rewritten Sophos concepts in Neon Postgres.
+Search covers the dictionary source and the rewritten Sophos concepts in Neon Postgres.
 Exact, prefix, full-text, and typo-tolerant search cover both; pgvector similarity uses the source entries.
 
 ## Setup

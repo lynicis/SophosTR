@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { DictionaryBadge } from "@/components/dictionary-badge"
+import { DictionaryBadge, dictionaryLabel } from "@/components/dictionary-badge"
 import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
 import {
@@ -116,11 +116,8 @@ export default async function TermPage({ params }: { params: Params }) {
           >
             <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-border/70 pb-4">
               <h2 className="font-serif text-lg font-semibold tracking-tight">
-                {dictEntries[0].dictionary_title}
+                {dictionaryLabel(dictId)}
               </h2>
-              <p className="text-xs text-muted-foreground">
-                {dictEntries[0].author}
-              </p>
             </div>
             <div className="space-y-7">
               {dictEntries.map((entry) => (

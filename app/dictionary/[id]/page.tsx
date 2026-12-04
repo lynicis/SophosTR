@@ -3,7 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
-import { DictionaryBadge } from "@/components/dictionary-badge"
+import { DictionaryBadge, dictionaryLabel } from "@/components/dictionary-badge"
 import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
 import { getDictionary, getEntriesByLetter, getLetterCounts } from "@/lib/db"
@@ -22,8 +22,8 @@ export async function generateMetadata({
   const dict = await getDictionary(id)
   if (!dict) return { title: "Sözlük bulunamadı" }
   return {
-    title: dict.title,
-    description: `${dict.title}${dict.author ? ` — ${dict.author}` : ""} · terim listesi.`,
+    title: dictionaryLabel(dict.id),
+    description: `${dictionaryLabel(dict.id)} · terim listesi.`,
   }
 }
 
@@ -80,9 +80,8 @@ export default async function DictionaryPage({
           </span>
         </div>
         <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight">
-          {dict.title}
+          {dictionaryLabel(dict.id)}
         </h1>
-        <p className="mt-1 text-muted-foreground">{dict.author}</p>
       </header>
 
       <nav aria-label="Alfabe" className="mb-6 flex flex-wrap gap-1">

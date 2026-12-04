@@ -2,29 +2,19 @@ import { cn } from "@/lib/utils"
 
 const STYLES: Record<string, { label: string; className: string }> = {
   sozluk: {
-    label: "sozluk",
+    label: "Sözlük",
     className:
       "border-amber-600/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
-  },
-  sozluk: {
-    label: "sozluk",
-    className:
-      "border-rose-600/30 bg-rose-500/10 text-rose-800 dark:text-rose-300",
-  },
-  "sozluk": {
-    label: "Sözlük",
-    className:
-      "border-teal-600/30 bg-teal-500/10 text-teal-800 dark:text-teal-300",
-  },
-  sozluk: {
-    label: "Sözlük",
-    className:
-      "border-violet-600/30 bg-violet-500/10 text-violet-800 dark:text-violet-300",
   },
   sophos: {
     label: "Sentez tanım",
     className: "border-primary/30 bg-primary/10 text-primary",
   },
+}
+
+/** Neutral label for a dictionary id; never falls back to the id itself. */
+export function dictionaryLabel(id: string): string {
+  return STYLES[id]?.label ?? "Sözlük"
 }
 
 export function DictionaryBadge({
@@ -43,7 +33,7 @@ export function DictionaryBadge({
         className
       )}
     >
-      {style?.label ?? id}
+      {dictionaryLabel(id)}
     </span>
   )
 }

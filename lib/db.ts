@@ -17,8 +17,6 @@ function db() {
 
 export type Dictionary = {
   id: string
-  title: string
-  author: string | null
 }
 
 type EntryRow = {
@@ -30,8 +28,6 @@ type EntryRow = {
 export type TermEntry = {
   id: number | null
   dictionary_id: string
-  dictionary_title: string
-  author: string | null
   headword: string
   definition: string
   page: number | null
@@ -80,9 +76,9 @@ export async function getDictionaries(): Promise<
   (Dictionary & { count: number })[]
 > {
   const rows = await db()`
-    SELECT d.id, d.title, d.author, COUNT(e.id)::int AS count
+    SELECT d.id, COUNT(e.id)::int AS count
     FROM dictionaries d LEFT JOIN entries e ON e.dictionary_id = d.id
-    GROUP BY d.id, d.title, d.author
+    GROUP BY d.id
     ORDER BY d.id`
   return rows as (Dictionary & { count: number })[]
 }
@@ -91,10 +87,10 @@ export async function getDictionary(
   id: string
 ): Promise<(Dictionary & { count: number }) | null> {
   const rows = await db()`
-    SELECT d.id, d.title, d.author, COUNT(e.id)::int AS count
+    SELECT d.id, COUNT(e.id)::int AS count
     FROM dictionaries d LEFT JOIN entries e ON e.dictionary_id = d.id
     WHERE d.id = ${id}
-    GROUP BY d.id, d.title, d.author`
+    GROUP BY d.id`
   return (rows[0] as Dictionary & { count: number }) ?? null
 }
 
@@ -116,12 +112,11 @@ export async function getStats() {
 export async function getWordOfDay(): Promise<{
   headword: string
   definition: string
-  dictionary_title: string
 } | null> {
   const day = new Date().toISOString().slice(0, 10)
   const rows = await db()`
-    SELECT e.headword, left(regexp_replace(e.definition, '[\\n\\r\\t]+', ' ', 'g'), 600) AS definition, d.title AS dictionary_title
-    FROM entries e JOIN dictionaries d ON d.id = e.dictionary_id
+    SELECT e.headword, left(regexp_replace(e.definition, '[\\n\\r\\t]+', ' ', 'g'), 600) AS definition
+    FROM entries e
     WHERE length(e.definition) > 300
     ORDER BY md5(${day} || e.id::text)
     LIMIT 1`
@@ -129,7 +124,6 @@ export async function getWordOfDay(): Promise<{
     (rows[0] as {
       headword: string
       definition: string
-      dictionary_title: string
     } | null) ?? null
   )
 }
@@ -310,12 +304,12 @@ export async function getTerm(headwordNorm: string): Promise<TermEntry[]> {
   const sql = db()
   const rows = await sql`
     WITH ${sql.unsafe(CONCEPT_FORMS)}
-    SELECT e.id, e.dictionary_id, d.title AS dictionary_title, d.author, e.headword, e.definition, e.page,
+    SELECT e.id, e.dictionary_id, e.headword, e.definition, e.page,
            e.pages, e.alternative_terms, e.foreign_terms, e.cross_references, NULL::text AS example, e.sort_order
-    FROM entries e JOIN dictionaries d ON d.id = e.dictionary_id
+    FROM entries e
     WHERE e.headword_normalized = ${headwordNorm}
     UNION ALL
-    SELECT NULL, 'sophos', 'Sentez tanım', NULL, c.term, c.definition, NULL,
+    SELECT NULL, 'sophos', c.term, c.definition, NULL,
            NULL, c.aliases, NULL, NULL, c.example, 0
     FROM public.anonymous_concepts c
     WHERE EXISTS (SELECT 1 FROM concept_forms f WHERE f.term = c.term AND f.key = ${headwordNorm})

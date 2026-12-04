@@ -1,6 +1,7 @@
 import { Flag } from "lucide-react"
 
 import type { TermEntry } from "@/lib/db"
+import { dictionaryLabel } from "@/components/dictionary-badge"
 
 const ISSUES_URL = "https://github.com/lynicis/SophosTR-dataset/issues/new"
 
@@ -9,7 +10,7 @@ export function ReportButton({ entry }: { entry: TermEntry }) {
   const title = `Düzeltme: ${entry.headword} (${entry.dictionary_id})`
   const body = [
     `**Terim:** ${entry.headword}`,
-    `**${entry.id === null ? "Kaynak" : "Sözlük"}:** ${entry.dictionary_title}${entry.author ? ` — ${entry.author}` : ""}`,
+    `**${entry.id === null ? "Kaynak" : "Sözlük"}:** ${dictionaryLabel(entry.dictionary_id)}`,
     ...(entry.id === null
       ? []
       : [`**Girdi:** #${entry.id}${entry.page ? ` (s. ${entry.page})` : ""}`]),

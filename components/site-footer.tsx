@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { getDictionaries } from "@/lib/db"
+import { dictionaryLabel } from "@/components/dictionary-badge"
 
 export async function SiteFooter() {
   const dictionaries = await getDictionaries().catch(() => [])
@@ -12,12 +13,11 @@ export async function SiteFooter() {
             Sophos
           </p>
           <p className="mt-2 text-muted-foreground">
-            Dört Türkçe felsefe sözlüğünden derlendi. Tanımları kaynak
-            sözlüklerden REMOVED
+            Türkçe felsefe sözlüğünden derlendi. Tanımları REMOVEDREMOVED
           </p>
         </div>
         <div>
-          <p className="mb-2 font-medium">Sözlükler</p>
+          <p className="mb-2 font-medium">Sözlük</p>
           <ul className="space-y-1.5 text-muted-foreground">
             {dictionaries.map((d) => (
               <li key={d.id}>
@@ -25,7 +25,7 @@ export async function SiteFooter() {
                   href={`/dictionary/${d.id}`}
                   className="transition-colors hover:text-foreground"
                 >
-                  {d.title}
+                  {dictionaryLabel(d.id)}
                 </Link>
               </li>
             ))}
@@ -58,7 +58,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground">
-        REMOVED buradaki içerik araştırma ve dil
+        REMOVED; buradaki içerik araştırma ve dil
         çalışmaları içindir. OCR kaynaklı hatalar olabilir. · Koyu/açık mod için{" "}
         <kbd className="rounded border border-border px-1">d</kbd>
       </div>
