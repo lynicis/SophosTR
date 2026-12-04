@@ -28,8 +28,9 @@ export default async function HomePage() {
           Felsefe terimlerini tek aramada bulun
         </h1>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-muted-foreground">
-          Dört Türkçe felsefe sözlüğünden {tr(stats.entries)} girdi. Bir terimi
-          aradığınızda tüm sözlüklerdeki tanımlarını yan yana görürsünüz.
+          Dört Türkçe felsefe sözlüğünden {tr(stats.entries)} girdi. Arama,
+          eşleşen terimleri kısa tanımlarıyla listeler; sözlüklerdeki tanımları
+          yan yana görmek için terim sayfasına gidin.
         </p>
         <div className="mx-auto mt-8 max-w-xl">
           <SearchBox size="lg" autoFocus />
