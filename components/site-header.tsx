@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { Search } from "lucide-react"
 
-import { SearchBox } from "@/components/search-box"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 export function SiteHeader() {
@@ -16,17 +15,16 @@ export function SiteHeader() {
             felsefe terimleri
           </span>
         </Link>
-        <div className="ml-auto hidden min-w-0 flex-1 justify-end sm:flex">
-          <SearchBox className="max-w-xs" />
+        <div className="ml-auto flex items-center gap-4">
+          <Link
+            href="/search"
+            aria-label="Ara"
+            className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden"
+          >
+            <Search className="size-5" />
+          </Link>
+          <ThemeToggle />
         </div>
-        <Link
-          href="/search"
-          aria-label="Ara"
-          className="rounded-full p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:hidden"
-        >
-          <Search className="size-5" />
-        </Link>
-        <ThemeToggle />
       </div>
     </header>
   )
