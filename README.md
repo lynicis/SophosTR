@@ -29,7 +29,7 @@ tables. It does not switch the website to the anonymous dataset. The generated S
 Git and accepts the reviewed four-column anonymous export, not the full attributed CSV.
 
 ```bash
-python3 scripts/build-anonymous-migration.py ../sophos-tr-dataset/data/entries.anonymous.csv
+python3 scripts/build-anonymous-migration.py sophos-tr-dataset/data/entries.anonymous.csv
 
 # Set DATABASE_URL to the target Neon branch's direct connection string, then apply:
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/private/0001_anonymous_concepts.up.sql
