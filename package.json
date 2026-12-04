@@ -12,12 +12,14 @@
     "db:import": "node --env-file=.env.local scripts/import-neon.mjs",
     "dev:vinext": "vite dev --port 3001",
     "build:vinext": "vite build",
-    "start:vinext": "vinext start"
+    "start:vinext": "vinext start",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",
     "@neon/env": "^2.1.20",
     "@neondatabase/serverless": "^1.2.2",
+    "@vinext/cloudflare": "^1.5.0",
     "cn": "^0.5.2",
     "lucide-react": "^1.87.0",
     "next": "16.5.0",
@@ -25,11 +27,12 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-server-dom-webpack": "^19.3.1",
-    "shadcn": "^4.24.0",
+    "shadcn": "^4.24.1",
     "tw-animate-css": "^1.4.0",
     "vinext": "^1.4.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
     "@huggingface/transformers": "^4.3.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^26.6.11",
@@ -37,13 +40,14 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "latest",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vite": "^8.4.1"
+    "vite": "8.3.0"
   },
   "trustedDependencies": [
     "onnxruntime-node",
