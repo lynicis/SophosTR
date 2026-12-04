@@ -1,15 +1,22 @@
-import { Geist, Geist_Mono, Inter } from "next/font/google"
+import type { Metadata } from "next"
+import { Fraunces, Inter } from "next/font/google"
 
 import "./globals.css"
+import { SiteHeader } from "@/components/site-header"
+import { SiteFooter } from "@/components/site-footer"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
+const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-sans" })
+const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-fraunces" })
 
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+export const metadata: Metadata = {
+  title: {
+    default: "Sophos — Türkçe Felsefe Terimleri Sözlüğü",
+    template: "%s — Sophos",
+  },
+  description:
+    "Dört Türkçe felsefe sözlüğünden derlenen terimler: tanımlar, yabancı karşılıklar ve sözlükler arası karşılaştırma.",
+}
 
 export default function RootLayout({
   children,
@@ -18,12 +25,16 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="tr"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={`${inter.variable} ${fraunces.variable} font-sans antialiased`}
     >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+      <body className="flex min-h-svh flex-col bg-background text-foreground">
+        <ThemeProvider>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </ThemeProvider>
       </body>
     </html>
   )
