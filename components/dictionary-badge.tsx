@@ -21,6 +21,10 @@ const STYLES: Record<string, { label: string; className: string }> = {
     className:
       "border-violet-600/30 bg-violet-500/10 text-violet-800 dark:text-violet-300",
   },
+  sophos: {
+    label: "Sentez tanım",
+    className: "border-primary/30 bg-primary/10 text-primary",
+  },
 }
 
 export function DictionaryBadge({

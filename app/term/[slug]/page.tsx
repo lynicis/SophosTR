@@ -86,6 +86,7 @@ export default async function TermPage({ params }: { params: Params }) {
     list.push(e)
     byDictionary.set(e.dictionary_id, list)
   }
+  const dictionaryCount = byDictionary.size - Number(byDictionary.has("sophos"))
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -101,7 +102,8 @@ export default async function TermPage({ params }: { params: Params }) {
             <DictionaryBadge key={d} id={d} />
           ))}
           <span className="ml-1 text-xs text-muted-foreground">
-            {entries.length} girdi · {byDictionary.size} sözlük
+            {entries.length} girdi
+            {dictionaryCount > 0 && ` · ${dictionaryCount} sözlük`}
           </span>
         </div>
       </header>
@@ -122,7 +124,11 @@ export default async function TermPage({ params }: { params: Params }) {
             </div>
             <div className="space-y-7">
               {dictEntries.map((entry) => (
-                <EntryBlock key={entry.id} entry={entry} display={display} />
+                <EntryBlock
+                  key={entry.id ?? entry.headword}
+                  entry={entry}
+                  display={display}
+                />
               ))}
             </div>
           </section>
@@ -166,6 +172,13 @@ function EntryBlock({ entry, display }: { entry: TermEntry; display: string }) {
         {entry.definition}
       </p>
 
+      {entry.example && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          <span className="text-foreground/60">Örnek: </span>
+          {entry.example}
+        </p>
+      )}
+
       {(entry.foreign_terms?.length ?? 0) > 0 && (
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
           {entry.foreign_terms!.map((t, i) => (
@@ -202,7 +215,9 @@ function EntryBlock({ entry, display }: { entry: TermEntry; display: string }) {
       )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <span className="text-muted-foreground">s. {entry.page}</span>
+        {entry.page !== null && (
+          <span className="text-muted-foreground">s. {entry.page}</span>
+        )}
         <ReportButton entry={entry} />
       </div>
     </div>

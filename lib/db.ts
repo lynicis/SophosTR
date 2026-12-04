@@ -22,14 +22,13 @@ export type Dictionary = {
 }
 
 type EntryRow = {
-  id: number
   dictionary_id: string
   headword: string
   snippet: string
 }
 
 export type TermEntry = {
-  id: number
+  id: number | null
   dictionary_id: string
   dictionary_title: string
   author: string | null
@@ -40,6 +39,7 @@ export type TermEntry = {
   alternative_terms: string[] | null
   foreign_terms: { language: string; term: string }[] | null
   cross_references: string[] | null
+  example: string | null
 }
 
 export type SearchGroup = {
@@ -50,6 +50,31 @@ export type SearchGroup = {
 }
 
 const SNIPPET = `left(regexp_replace(e.definition, '[\\n\\r\\t]+', ' ', 'g'), 200)`
+
+// shortcut: the combining marks in this corpus are in U+0300–036F; extend if a new export uses other marks.
+const conceptKey = (column: string) =>
+  `btrim(regexp_replace(regexp_replace(translate(lower(normalize(${column}, NFD)), 'ı*_\`#', 'i'),
+    U&'[\\0300-\\036f]', '', 'g'), '[[:space:]]+', ' ', 'g'))`
+
+const CONCEPT_FORMS = `concept_forms AS (
+  SELECT c.term, ${conceptKey("f.form")} AS key
+  FROM public.anonymous_concepts c
+  CROSS JOIN LATERAL (
+    SELECT c.term AS form
+    UNION ALL
+    SELECT jsonb_array_elements_text(c.aliases)
+  ) f
+)`
+
+const SEARCH_ENTRIES = `WITH ${CONCEPT_FORMS}, search_entries AS (
+  SELECT id, dictionary_id, headword, headword_normalized, definition, search, sort_order
+  FROM entries
+  UNION ALL
+  SELECT NULL::int, 'sophos', c.term, f.key, c.definition,
+    setweight(to_tsvector('simple', f.key), 'A') ||
+    setweight(to_tsvector('simple', ${conceptKey("c.definition")}), 'B'), 0
+  FROM concept_forms f JOIN public.anonymous_concepts c USING (term)
+)`
 
 export async function getDictionaries(): Promise<
   (Dictionary & { count: number })[]
@@ -112,17 +137,17 @@ export async function getWordOfDay(): Promise<{
 function toGroups(rows: EntryRow[], seen: Set<string>): SearchGroup[] {
   const groups = new Map<string, SearchGroup>()
   for (const row of rows) {
-    if (seen.has(row.headword)) continue
-    seen.add(row.headword)
-    const g = groups.get(row.headword) ?? {
+    const key = fold(row.headword)
+    if (seen.has(key)) continue
+    const g = groups.get(key) ?? {
       headword: row.headword,
-      key: fold(row.headword),
+      key,
       dictionaries: [],
       snippet: row.snippet + (row.snippet.length >= 200 ? "…" : ""),
     }
     if (!g.dictionaries.includes(row.dictionary_id))
       g.dictionaries.push(row.dictionary_id)
-    groups.set(row.headword, g)
+    groups.set(key, g)
   }
   return [...groups.values()]
 }
@@ -148,8 +173,9 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
   const sql = db()
 
   const exactRows = (await sql`
-    SELECT e.id, e.dictionary_id, e.headword, ${sql.unsafe(SNIPPET)} AS snippet
-    FROM entries e
+    ${sql.unsafe(SEARCH_ENTRIES)}
+    SELECT e.dictionary_id, e.headword, ${sql.unsafe(SNIPPET)} AS snippet
+    FROM search_entries e
     WHERE e.headword_normalized = ${key}
     ORDER BY e.dictionary_id, e.sort_order, e.id
     LIMIT ${limit}`) as EntryRow[]
@@ -157,8 +183,9 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
 
   const like = escapeLike(key) + "%"
   const prefixRows = (await sql`
-    SELECT e.id, e.dictionary_id, e.headword, ${sql.unsafe(SNIPPET)} AS snippet
-    FROM entries e
+    ${sql.unsafe(SEARCH_ENTRIES)}
+    SELECT e.dictionary_id, e.headword, ${sql.unsafe(SNIPPET)} AS snippet
+    FROM search_entries e
     WHERE e.headword_normalized LIKE ${like} ESCAPE '\\' AND e.headword_normalized <> ${key}
     ORDER BY length(e.headword_normalized), e.headword_normalized, e.dictionary_id
     LIMIT ${limit}`) as EntryRow[]
@@ -168,12 +195,13 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
     .split(/\s+/)
     .filter(Boolean)
   const tsquery = terms.map((t) => t + ":*").join(" & ")
-  const more = toGroups(prefixRows, new Set(exact.map((g) => g.headword)))
+  const more = toGroups(prefixRows, new Set(exact.map((g) => g.key)))
 
   if (tsquery) {
     const ftsRows = (await sql`
-      SELECT e.id, e.dictionary_id, e.headword, ${sql.unsafe(SNIPPET)} AS snippet
-      FROM entries e
+      ${sql.unsafe(SEARCH_ENTRIES)}
+      SELECT e.dictionary_id, e.headword, ${sql.unsafe(SNIPPET)} AS snippet
+      FROM search_entries e
       WHERE e.search @@ to_tsquery('simple', ${tsquery})
         AND e.headword_normalized NOT LIKE ${like} ESCAPE '\\'
       ORDER BY ts_rank(e.search, to_tsquery('simple', ${tsquery})) DESC, e.dictionary_id
@@ -182,8 +210,8 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
       ...toGroups(
         ftsRows,
         new Set([
-          ...exact.map((g) => g.headword),
-          ...more.map((g) => g.headword),
+          ...exact.map((g) => g.key),
+          ...more.map((g) => g.key),
         ])
       )
     )
@@ -192,8 +220,9 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
   let suggestions: string[] = []
   if (exact.length === 0 && more.length === 0 && key.length >= 3) {
     const rows = (await sql`
+      ${sql.unsafe(SEARCH_ENTRIES)}
       SELECT DISTINCT ON (e.headword) e.headword
-      FROM entries e
+      FROM search_entries e
       WHERE e.headword_normalized % ${key} AND e.headword_normalized <> ${key}
       ORDER BY e.headword, similarity(e.headword_normalized, ${key}) DESC
       LIMIT 8`) as { headword: string }[]
@@ -222,8 +251,9 @@ export async function getSuggestions(
   const like = escapeLike(key) + "%"
 
   const prefixRows = (await sql`
+    ${sql.unsafe(SEARCH_ENTRIES)}
     SELECT e.headword, e.dictionary_id
-    FROM entries e
+    FROM search_entries e
     WHERE e.headword_normalized LIKE ${like} ESCAPE '\\'
        OR e.headword_normalized LIKE ${"% " + like} ESCAPE '\\'
     ORDER BY (e.headword_normalized = ${key}) DESC, length(e.headword_normalized), e.headword_normalized, e.dictionary_id
@@ -232,8 +262,9 @@ export async function getSuggestions(
   let rows = prefixRows
   if (rows.length === 0 && key.length >= 3) {
     rows = (await sql`
+      ${sql.unsafe(SEARCH_ENTRIES)}
       SELECT e.headword, e.dictionary_id
-      FROM entries e
+      FROM search_entries e
       WHERE e.headword_normalized % ${key} AND e.headword_normalized <> ${key}
       ORDER BY similarity(e.headword_normalized, ${key}) DESC, e.dictionary_id
       LIMIT 24`) as EntryRow[]
@@ -241,13 +272,14 @@ export async function getSuggestions(
 
   const groups = new Map<string, Suggestion>()
   for (const row of rows) {
-    const g = groups.get(row.headword) ?? {
+    const groupKey = fold(row.headword)
+    const g = groups.get(groupKey) ?? {
       headword: row.headword,
       dictionaries: [],
     }
     if (!g.dictionaries.includes(row.dictionary_id))
       g.dictionaries.push(row.dictionary_id)
-    groups.set(row.headword, g)
+    groups.set(groupKey, g)
     if (groups.size >= limit) break
   }
   return [...groups.values()]
@@ -275,12 +307,19 @@ export async function getSimilarTerms(
 }
 
 export async function getTerm(headwordNorm: string): Promise<TermEntry[]> {
-  const rows = await db()`
+  const sql = db()
+  const rows = await sql`
+    WITH ${sql.unsafe(CONCEPT_FORMS)}
     SELECT e.id, e.dictionary_id, d.title AS dictionary_title, d.author, e.headword, e.definition, e.page,
-           e.pages, e.alternative_terms, e.foreign_terms, e.cross_references
+           e.pages, e.alternative_terms, e.foreign_terms, e.cross_references, NULL::text AS example, e.sort_order
     FROM entries e JOIN dictionaries d ON d.id = e.dictionary_id
     WHERE e.headword_normalized = ${headwordNorm}
-    ORDER BY e.dictionary_id, e.sort_order, e.id`
+    UNION ALL
+    SELECT NULL, 'sophos', 'Sentez tanım', NULL, c.term, c.definition, NULL,
+           NULL, c.aliases, NULL, NULL, c.example, 0
+    FROM public.anonymous_concepts c
+    WHERE EXISTS (SELECT 1 FROM concept_forms f WHERE f.term = c.term AND f.key = ${headwordNorm})
+    ORDER BY dictionary_id, sort_order, id`
   return rows as TermEntry[]
 }
 
@@ -291,9 +330,11 @@ export async function getHeadwordSuggestions(
 ): Promise<string[]> {
   if (!headwordNorm) return []
   const like = escapeLike(headwordNorm) + "%"
-  const rows = await db()`
+  const sql = db()
+  const rows = await sql`
+    ${sql.unsafe(SEARCH_ENTRIES)}
     SELECT DISTINCT ON (e.headword) e.headword
-    FROM entries e
+    FROM search_entries e
     WHERE e.headword_normalized LIKE ${like} ESCAPE '\\'
     ORDER BY e.headword, e.dictionary_id
     LIMIT ${limit}`

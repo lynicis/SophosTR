@@ -1,44 +1,46 @@
 # Sophos — Türkçe Felsefe Terimleri Sözlüğü
 
-Next.js website for the [SophosTR dataset](https://github.com/lynicis/SophosTR-dataset): Turkish
-philosophy terminology from REMOVED, served from Neon Postgres with hybrid search
-— exact/prefix/full-text plus pgvector semantic similarity.
+Next.js website for the [SophosTR dataset](https://github.com/lynicis/SophosTR-dataset).
+Search covers the REMOVED and the rewritten Sophos concepts in Neon Postgres.
+Exact, prefix, full-text, and typo-tolerant search cover both; pgvector similarity uses the source entries.
 
 ## Setup
 
 ```bash
+git submodule update --init
 bun install
 
-# Import the dataset into Neon (schema + rows + locally computed embeddings).
-# Defaults to the committed 500-entry sample (dataset/data/sample.csv);
-# pass a private full-export CSV path to load all 7,107 entries.
-bun run db:import
-# or: bun run db:import /path/to/entries.csv
+# On an empty database, first load a source CSV in the legacy import format.
+# This command rebuilds the source tables; don't run it against an existing site database.
+# bun run db:import /path/to/legacy-entries.csv
 
+# Apply the concepts migration before starting the app (see below).
 bun run dev
 ```
 
-`DATABASE_URL` (Neon pooled connection string) is read from `.env.local`. The import generates
-embeddings locally with `Xenova/multilingual-e5-small` (384 dims, cached under `~/.cache/huggingface`)
-and stores them as `vector(384)` with an HNSW cosine index.
+The app reads `DATABASE_URL` (Neon pooled connection string) from `.env.local`. The legacy
+source importer computes `vector(384)` embeddings locally with `Xenova/multilingual-e5-small`.
 
-## Reviewed anonymous concepts migration
+## Merged concepts migration
 
-This optional PostgreSQL migration adds `public.anonymous_concepts` alongside the existing
-tables. It does not switch the website to the anonymous dataset. The generated SQL is ignored by
-Git and accepts the reviewed four-column anonymous export, not the full attributed CSV.
+Apply the dataset submodule's migration once per database before running this version of the app.
+It loads 647 rewritten concepts into `public.anonymous_concepts` without modifying the source
+dictionaries. The concepts appear in search and suggestions by headword or alias, and term pages
+show their definitions and examples alongside any source entries. Dictionary browsing is unchanged.
+Do not apply the raw dictionary migration for this workflow.
 
 ```bash
-python3 scripts/build-anonymous-migration.py sophos-tr-dataset/data/entries.anonymous.csv
+dataset_dir=$(git config -f .gitmodules --get submodule.sophos-tr-dataset.path)
 
 # Set DATABASE_URL to the target Neon branch's direct connection string, then apply:
-psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/private/0001_anonymous_concepts.up.sql
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$dataset_dir/sql/0001_anonymous_concepts.up.sql"
 
-# Roll back on the same branch only if needed. This deletes the anonymous table and its data.
-psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/private/0001_anonymous_concepts.down.sql
+# To roll back, revert the app first, then run the guarded down migration on the same branch.
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$dataset_dir/sql/0001_anonymous_concepts.down.sql"
 ```
 
-Use a test branch first. The migration requires no extensions and never runs the legacy rebuild.
+With the app running, verify search, term pages, and dictionary browsing with
+`BASE_URL=http://localhost:3000 node --test scripts/concept-workflow.test.mjs`.
 
 ## Running with vinext
 

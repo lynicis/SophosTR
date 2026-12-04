@@ -9,8 +9,10 @@ export function ReportButton({ entry }: { entry: TermEntry }) {
   const title = `Düzeltme: ${entry.headword} (${entry.dictionary_id})`
   const body = [
     `**Terim:** ${entry.headword}`,
-    `**Sözlük:** ${entry.dictionary_title}${entry.author ? ` — ${entry.author}` : ""}`,
-    `**Girdi:** #${entry.id}${entry.page ? ` (s. ${entry.page})` : ""}`,
+    `**${entry.id === null ? "Kaynak" : "Sözlük"}:** ${entry.dictionary_title}${entry.author ? ` — ${entry.author}` : ""}`,
+    ...(entry.id === null
+      ? []
+      : [`**Girdi:** #${entry.id}${entry.page ? ` (s. ${entry.page})` : ""}`]),
     "",
     "**Sorun türü:** içerik düzeltmesi ya da site hatası (uygun olanı seçin)",
     "",
