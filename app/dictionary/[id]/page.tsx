@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { DictionaryBadge } from "@/components/dictionary-badge"
+import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
 import { getDictionary, getEntriesByLetter, getLetterCounts } from "@/lib/db"
 import { firstLetterTab, TURKISH_ALPHABET, trUpperChar } from "@/lib/fold"
@@ -12,11 +13,18 @@ type Params = Promise<{ id: string }>
 
 const PER_PAGE = 50
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params
+}): Promise<Metadata> {
   const { id } = await params
   const dict = await getDictionary(id)
   if (!dict) return { title: "Sözlük bulunamadı" }
-  return { title: dict.title, description: `${dict.title} — ${dict.author ?? ""} · terim listesi.` }
+  return {
+    title: dict.title,
+    description: `${dict.title} — ${dict.author ?? ""} · terim listesi.`,
+  }
 }
 
 export default async function DictionaryPage({
@@ -51,19 +59,29 @@ export default async function DictionaryPage({
   const active = sp.letter && counts.has(sp.letter) ? sp.letter : tabs[0]
   // match both case variants of the letter in the stored headword
   const chars = [active, trUpperChar(active)]
-  const totalPages = Math.max(1, Math.ceil((counts.get(active) ?? 0) / PER_PAGE))
+  const totalPages = Math.max(
+    1,
+    Math.ceil((counts.get(active) ?? 0) / PER_PAGE)
+  )
   const page = Math.min(Math.max(1, Number(sp.page) || 1), totalPages)
 
   const { rows } = await getEntriesByLetter(id, chars, page, PER_PAGE)
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <div className="mb-8">
+        <SearchBox />
+      </div>
       <header className="mb-8">
         <div className="flex flex-wrap items-center gap-2">
           <DictionaryBadge id={dict.id} />
-          <span className="text-xs text-muted-foreground">{dict.count.toLocaleString("tr-TR")} girdi</span>
+          <span className="text-xs text-muted-foreground">
+            {dict.count.toLocaleString("tr-TR")} girdi
+          </span>
         </div>
-        <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight">{dict.title}</h1>
+        <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight">
+          {dict.title}
+        </h1>
         <p className="mt-1 text-muted-foreground">{dict.author}</p>
       </header>
 
@@ -94,13 +112,18 @@ export default async function DictionaryPage({
             >
               {r.headword}
             </TermLink>
-            <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">{r.snippet}</p>
+            <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
+              {r.snippet}
+            </p>
           </li>
         ))}
       </ul>
 
       {totalPages > 1 && (
-        <nav aria-label="Sayfalar" className="mt-8 flex items-center justify-center gap-2">
+        <nav
+          aria-label="Sayfalar"
+          className="mt-8 flex items-center justify-center gap-2"
+        >
           {page > 1 ? (
             <Link
               href={`/dictionary/${id}?letter=${encodeURIComponent(active)}&page=${page - 1}`}

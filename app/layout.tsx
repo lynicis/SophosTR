@@ -6,8 +6,14 @@ import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { ThemeProvider } from "@/components/theme-provider"
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-sans" })
-const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-fraunces" })
+const inter = Inter({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-sans",
+})
+const fraunces = Fraunces({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-fraunces",
+})
 
 export const metadata: Metadata = {
   title: {

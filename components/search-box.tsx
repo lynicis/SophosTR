@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Search } from "lucide-react"
 
@@ -26,17 +26,25 @@ export function SearchBox({
   const [items, setItems] = useState<Suggestion[]>([])
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
-  const listId = useRef(`search-suggestions-${Math.random().toString(36).slice(2, 8)}`).current
+  const listId = useId()
 
   // "/" focuses the box from anywhere
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      )
+        return
       if (event.key !== "/") return
       const target = event.target
       if (
         target instanceof HTMLElement &&
-        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
       ) {
         return
       }
@@ -50,13 +58,12 @@ export function SearchBox({
   // debounced typeahead fetch
   useEffect(() => {
     const query = value.trim()
-    if (query.length < 2) {
-      setItems([])
-      setOpen(false)
-      return
-    }
     const controller = new AbortController()
     const timer = setTimeout(async () => {
+      if (query.length < 2) {
+        setItems([])
+        return
+      }
       try {
         const res = await fetch(`/api/suggest?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
@@ -79,7 +86,6 @@ export function SearchBox({
   function goTo(headword: string) {
     setOpen(false)
     setValue(headword)
-    inputRef.current?.blur()
     router.push(`/term/${encodeURIComponent(headword)}`)
   }
 
@@ -101,7 +107,12 @@ export function SearchBox({
   }
 
   return (
-    <form action="/search" method="get" role="search" className={cn("relative w-full", className)}>
+    <form
+      action="/search"
+      method="get"
+      role="search"
+      className={cn("relative w-full", className)}
+    >
       <Search
         aria-hidden
         className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -126,12 +137,14 @@ export function SearchBox({
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={open && active >= 0 ? `${listId}-option-${active}` : undefined}
+        aria-activedescendant={
+          open && active >= 0 ? `${listId}-option-${active}` : undefined
+        }
         className={cn(
-          "w-full rounded-full border border-input bg-card text-foreground shadow-sm outline-none transition-all",
+          "w-full rounded-full border border-input bg-card text-foreground shadow-sm transition-all outline-none",
           "placeholder:text-muted-foreground/70 focus:border-ring focus:ring-3 focus:ring-ring/25",
-          " [&::-webkit-search-cancel-button]:appearance-none",
-          size === "lg" ? "h-13 pr-5 pl-11 text-base" : "h-9 pr-4 pl-10 text-sm",
+          "[&::-webkit-search-cancel-button]:appearance-none",
+          size === "lg" ? "h-13 pr-5 pl-11 text-base" : "h-9 pr-4 pl-10 text-sm"
         )}
       />
 
@@ -155,7 +168,7 @@ export function SearchBox({
               onMouseMove={() => setActive(i)}
               className={cn(
                 "flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2",
-                i === active && "bg-accent",
+                i === active && "bg-accent"
               )}
             >
               <span className="min-w-0 truncate font-serif text-base font-semibold tracking-tight">
@@ -163,7 +176,11 @@ export function SearchBox({
               </span>
               <span className="flex shrink-0 gap-1">
                 {item.dictionaries.map((d) => (
-                  <DictionaryBadge key={d} id={d} className="px-1.5 py-0 text-[10px]" />
+                  <DictionaryBadge
+                    key={d}
+                    id={d}
+                    className="px-1.5 py-0 text-[10px]"
+                  />
                 ))}
               </span>
             </li>

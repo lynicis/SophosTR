@@ -2,8 +2,15 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { DictionaryBadge } from "@/components/dictionary-badge"
+import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
-import { getHeadwordSuggestions, getSimilarTerms, getTerm, type TermEntry } from "@/lib/db"
+import {
+  getHeadwordSuggestions,
+  getSimilarTerms,
+  getTerm,
+  type TermEntry,
+} from "@/lib/db"
+import { ReportButton } from "@/components/report-button"
 import { fold } from "@/lib/fold"
 
 type Params = Promise<{ slug: string }>
@@ -25,7 +32,11 @@ function decodeSlug(raw: string): string {
   }
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params
+}): Promise<Metadata> {
   const { slug } = await params
   const entries = await getTerm(fold(decodeSlug(slug)))
   const first = entries[0]
@@ -47,7 +58,8 @@ export default async function TermPage({ params }: { params: Params }) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
         <h1 className="font-serif text-3xl font-semibold tracking-tight">
-          <span className="text-primary">“{decodeSlug(slug)}”</span> için terim bulunamadı
+          <span className="text-primary">“{decodeSlug(slug)}”</span> için terim
+          bulunamadı
         </h1>
         <p className="mt-3 text-muted-foreground">Bununla başlayan terimler:</p>
         <ul className="mt-4 flex flex-wrap justify-center gap-2">
@@ -77,8 +89,13 @@ export default async function TermPage({ params }: { params: Params }) {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <div className="mb-8">
+        <SearchBox />
+      </div>
       <header className="mb-8">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-primary">{display}</h1>
+        <h1 className="font-serif text-4xl font-semibold tracking-tight text-primary">
+          {display}
+        </h1>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {[...byDictionary.keys()].map((d) => (
             <DictionaryBadge key={d} id={d} />
@@ -99,7 +116,9 @@ export default async function TermPage({ params }: { params: Params }) {
               <h2 className="font-serif text-lg font-semibold tracking-tight">
                 {dictEntries[0].dictionary_title}
               </h2>
-              <p className="text-xs text-muted-foreground">{dictEntries[0].author}</p>
+              <p className="text-xs text-muted-foreground">
+                {dictEntries[0].author}
+              </p>
             </div>
             <div className="space-y-7">
               {dictEntries.map((entry) => (
@@ -139,7 +158,9 @@ function EntryBlock({ entry, display }: { entry: TermEntry; display: string }) {
   return (
     <div>
       {entry.headword !== display && (
-        <h3 className="mb-2 font-serif text-xl font-semibold tracking-tight">{entry.headword}</h3>
+        <h3 className="mb-2 font-serif text-xl font-semibold tracking-tight">
+          {entry.headword}
+        </h3>
       )}
       <p className="font-serif text-[1.05rem] leading-relaxed whitespace-pre-line">
         {entry.definition}
@@ -149,7 +170,9 @@ function EntryBlock({ entry, display }: { entry: TermEntry; display: string }) {
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
           {entry.foreign_terms!.map((t, i) => (
             <span key={i}>
-              <span className="text-foreground/60">{LANG_LABELS[t.language] ?? t.language}</span>{" "}
+              <span className="text-foreground/60">
+                {LANG_LABELS[t.language] ?? t.language}
+              </span>{" "}
               {t.term}
             </span>
           ))}
@@ -167,14 +190,21 @@ function EntryBlock({ entry, display }: { entry: TermEntry; display: string }) {
         <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span className="text-foreground/60">bkz.</span>
           {entry.cross_references!.map((ref, i) => (
-            <TermLink key={i} headword={ref} className="text-primary hover:underline">
+            <TermLink
+              key={i}
+              headword={ref}
+              className="text-primary hover:underline"
+            >
               {ref}
             </TermLink>
           ))}
         </p>
       )}
 
-      <p className="mt-4 text-xs text-muted-foreground">s. {entry.page}</p>
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+        <span className="text-muted-foreground">s. {entry.page}</span>
+        <ReportButton entry={entry} />
+      </div>
     </div>
   )
 }

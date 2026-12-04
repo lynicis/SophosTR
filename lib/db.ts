@@ -51,7 +51,9 @@ export type SearchGroup = {
 
 const SNIPPET = `left(regexp_replace(e.definition, '[\\n\\r\\t]+', ' ', 'g'), 200)`
 
-export async function getDictionaries(): Promise<(Dictionary & { count: number })[]> {
+export async function getDictionaries(): Promise<
+  (Dictionary & { count: number })[]
+> {
   const rows = await db()`
     SELECT d.id, d.title, d.author, COUNT(e.id)::int AS count
     FROM dictionaries d LEFT JOIN entries e ON e.dictionary_id = d.id
@@ -60,13 +62,15 @@ export async function getDictionaries(): Promise<(Dictionary & { count: number }
   return rows as (Dictionary & { count: number })[]
 }
 
-export async function getDictionary(id: string): Promise<(Dictionary & { count: number }) | null> {
+export async function getDictionary(
+  id: string
+): Promise<(Dictionary & { count: number }) | null> {
   const rows = await db()`
     SELECT d.id, d.title, d.author, COUNT(e.id)::int AS count
     FROM dictionaries d LEFT JOIN entries e ON e.dictionary_id = d.id
     WHERE d.id = ${id}
     GROUP BY d.id, d.title, d.author`
-  return (rows[0] as (Dictionary & { count: number }) ?? null)
+  return (rows[0] as Dictionary & { count: number }) ?? null
 }
 
 export async function getStats() {
@@ -75,11 +79,20 @@ export async function getStats() {
            (SELECT COUNT(DISTINCT headword_normalized)::int FROM entries) AS terms,
            (SELECT COALESCE(SUM(jsonb_array_length(foreign_terms)), 0)::int FROM entries) AS foreign_terms,
            (SELECT COUNT(DISTINCT dictionary_id)::int FROM entries) AS dictionaries`
-  return rows[0] as { entries: number; terms: number; foreign_terms: number; dictionaries: number }
+  return rows[0] as {
+    entries: number
+    terms: number
+    foreign_terms: number
+    dictionaries: number
+  }
 }
 
 /** Deterministic daily pick: seeded by the UTC date, longer definitions preferred. */
-export async function getWordOfDay(): Promise<{ headword: string; definition: string; dictionary_title: string } | null> {
+export async function getWordOfDay(): Promise<{
+  headword: string
+  definition: string
+  dictionary_title: string
+} | null> {
   const day = new Date().toISOString().slice(0, 10)
   const rows = await db()`
     SELECT e.headword, left(regexp_replace(e.definition, '[\\n\\r\\t]+', ' ', 'g'), 600) AS definition, d.title AS dictionary_title
@@ -87,7 +100,13 @@ export async function getWordOfDay(): Promise<{ headword: string; definition: st
     WHERE length(e.definition) > 300
     ORDER BY md5(${day} || e.id::text)
     LIMIT 1`
-  return (rows[0] as { headword: string; definition: string; dictionary_title: string } | null) ?? null
+  return (
+    (rows[0] as {
+      headword: string
+      definition: string
+      dictionary_title: string
+    } | null) ?? null
+  )
 }
 
 function toGroups(rows: EntryRow[], seen: Set<string>): SearchGroup[] {
@@ -101,7 +120,8 @@ function toGroups(rows: EntryRow[], seen: Set<string>): SearchGroup[] {
       dictionaries: [],
       snippet: row.snippet + (row.snippet.length >= 200 ? "…" : ""),
     }
-    if (!g.dictionaries.includes(row.dictionary_id)) g.dictionaries.push(row.dictionary_id)
+    if (!g.dictionaries.includes(row.dictionary_id))
+      g.dictionaries.push(row.dictionary_id)
     groups.set(row.headword, g)
   }
   return [...groups.values()]
@@ -117,7 +137,13 @@ export type SearchResult = {
 
 export async function search(query: string, limit = 30): Promise<SearchResult> {
   const key = fold(query)
-  const empty: SearchResult = { key, exact: [], more: [], suggestions: [], relatedHeadword: null }
+  const empty: SearchResult = {
+    key,
+    exact: [],
+    more: [],
+    suggestions: [],
+    relatedHeadword: null,
+  }
   if (!key || !/[a-z0-9]/.test(key)) return empty
   const sql = db()
 
@@ -137,7 +163,10 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
     ORDER BY length(e.headword_normalized), e.headword_normalized, e.dictionary_id
     LIMIT ${limit}`) as EntryRow[]
 
-  const terms = key.replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean)
+  const terms = key
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
   const tsquery = terms.map((t) => t + ":*").join(" & ")
   const more = toGroups(prefixRows, new Set(exact.map((g) => g.headword)))
 
@@ -149,7 +178,15 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
         AND e.headword_normalized NOT LIKE ${like} ESCAPE '\\'
       ORDER BY ts_rank(e.search, to_tsquery('simple', ${tsquery})) DESC, e.dictionary_id
       LIMIT ${limit}`) as EntryRow[]
-    more.push(...toGroups(ftsRows, new Set([...exact.map((g) => g.headword), ...more.map((g) => g.headword)])))
+    more.push(
+      ...toGroups(
+        ftsRows,
+        new Set([
+          ...exact.map((g) => g.headword),
+          ...more.map((g) => g.headword),
+        ])
+      )
+    )
   }
 
   let suggestions: string[] = []
@@ -163,13 +200,22 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
     suggestions = rows.map((r) => r.headword)
   }
 
-  return { key, exact, more, suggestions, relatedHeadword: exact[0]?.headword ?? more[0]?.headword ?? null }
+  return {
+    key,
+    exact,
+    more,
+    suggestions,
+    relatedHeadword: exact[0]?.headword ?? more[0]?.headword ?? null,
+  }
 }
 
 export type Suggestion = { headword: string; dictionaries: string[] }
 
 /** Typeahead recommendations: word-start prefix matches, trigram fallback for typos. */
-export async function getSuggestions(query: string, limit = 8): Promise<Suggestion[]> {
+export async function getSuggestions(
+  query: string,
+  limit = 8
+): Promise<Suggestion[]> {
   const key = fold(query)
   if (key.length < 2 || !/[a-z0-9]/.test(key)) return []
   const sql = db()
@@ -195,8 +241,12 @@ export async function getSuggestions(query: string, limit = 8): Promise<Suggesti
 
   const groups = new Map<string, Suggestion>()
   for (const row of rows) {
-    const g = groups.get(row.headword) ?? { headword: row.headword, dictionaries: [] }
-    if (!g.dictionaries.includes(row.dictionary_id)) g.dictionaries.push(row.dictionary_id)
+    const g = groups.get(row.headword) ?? {
+      headword: row.headword,
+      dictionaries: [],
+    }
+    if (!g.dictionaries.includes(row.dictionary_id))
+      g.dictionaries.push(row.dictionary_id)
     groups.set(row.headword, g)
     if (groups.size >= limit) break
   }
@@ -204,7 +254,10 @@ export async function getSuggestions(query: string, limit = 8): Promise<Suggesti
 }
 
 /** pgvector: nearest distinct terms to the given term's anchor entry. */
-export async function getSimilarTerms(headwordNorm: string, limit = 8): Promise<{ headword: string; dictionary_id: string }[]> {
+export async function getSimilarTerms(
+  headwordNorm: string,
+  limit = 8
+): Promise<{ headword: string; dictionary_id: string }[]> {
   const rows = await db()`
     SELECT headword, dictionary_id FROM (
       SELECT DISTINCT ON (e.headword_normalized) e.headword, e.dictionary_id,
@@ -232,7 +285,10 @@ export async function getTerm(headwordNorm: string): Promise<TermEntry[]> {
 }
 
 /** Headwords starting with the key — fallback suggestions for unknown term slugs. */
-export async function getHeadwordSuggestions(headwordNorm: string, limit = 12): Promise<string[]> {
+export async function getHeadwordSuggestions(
+  headwordNorm: string,
+  limit = 12
+): Promise<string[]> {
   if (!headwordNorm) return []
   const like = escapeLike(headwordNorm) + "%"
   const rows = await db()`
@@ -244,7 +300,9 @@ export async function getHeadwordSuggestions(headwordNorm: string, limit = 12): 
   return (rows as { headword: string }[]).map((r) => r.headword)
 }
 
-export async function getLetterCounts(dictionaryId: string): Promise<{ c: string; n: number }[]> {
+export async function getLetterCounts(
+  dictionaryId: string
+): Promise<{ c: string; n: number }[]> {
   const rows = await db()`
     SELECT substr(headword, 1, 1) AS c, COUNT(*)::int AS n
     FROM entries
@@ -257,17 +315,26 @@ export async function getEntriesByLetter(
   dictionaryId: string,
   chars: string[],
   page: number,
-  perPage: number,
-): Promise<{ total: number; rows: { id: number; headword: string; snippet: string }[] }> {
+  perPage: number
+): Promise<{
+  total: number
+  rows: { id: number; headword: string; snippet: string }[]
+}> {
   const sql = db()
   const [{ count }] = (await sql`
     SELECT COUNT(*)::int AS count FROM entries
-    WHERE dictionary_id = ${dictionaryId} AND substr(headword, 1, 1) = ANY(${chars})`) as { count: number }[]
+    WHERE dictionary_id = ${dictionaryId} AND substr(headword, 1, 1) = ANY(${chars})`) as {
+    count: number
+  }[]
   const rows = (await sql`
     SELECT e.id, e.headword, ${sql.unsafe(SNIPPET)} AS snippet
     FROM entries e
     WHERE e.dictionary_id = ${dictionaryId} AND substr(e.headword, 1, 1) = ANY(${chars})
     ORDER BY e.sort_order, e.id
-    LIMIT ${perPage} OFFSET ${(page - 1) * perPage}`) as { id: number; headword: string; snippet: string }[]
+    LIMIT ${perPage} OFFSET ${(page - 1) * perPage}`) as {
+    id: number
+    headword: string
+    snippet: string
+  }[]
   return { total: count, rows }
 }

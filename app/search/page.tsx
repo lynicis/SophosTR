@@ -21,7 +21,9 @@ export default async function SearchPage({
   if (!query) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
-        <h1 className="font-serif text-3xl font-semibold tracking-tight">Terim ara</h1>
+        <h1 className="font-serif text-3xl font-semibold tracking-tight">
+          Terim ara
+        </h1>
         <div className="mt-6">
           <SearchBox size="lg" autoFocus />
         </div>
@@ -40,12 +42,16 @@ export default async function SearchPage({
       <SearchBox size="lg" defaultValue={query} autoFocus />
 
       <h1 className="mt-8 font-serif text-2xl font-semibold tracking-tight">
-        <span className="text-primary">“{query}”</span> için {total > 0 ? `${total} terim` : "sonuç yok"}
+        <span className="text-primary">“{query}”</span> için{" "}
+        {total > 0 ? `${total} terim` : "sonuç yok"}
       </h1>
 
       {total === 0 && (
         <div className="mt-8 rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
-          <SearchX aria-hidden className="mx-auto size-8 text-muted-foreground" />
+          <SearchX
+            aria-hidden
+            className="mx-auto size-8 text-muted-foreground"
+          />
           <p className="mt-3 text-muted-foreground">
             Aradığınız terim bulunamadı. Yazımı kontrol edip yeniden deneyin.
           </p>
@@ -66,7 +72,8 @@ export default async function SearchPage({
             </div>
           )}
           <p className="mt-4 text-xs text-muted-foreground/70">
-            Arama tanım metinlerinde de yapılır; terimin yalnızca bir bölümünü yazmayı deneyin.
+            Arama tanım metinlerinde de yapılır; terimin yalnızca bir bölümünü
+            yazmayı deneyin.
           </p>
         </div>
       )}
@@ -102,7 +109,10 @@ export default async function SearchPage({
                 className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-sm transition-colors hover:border-ring hover:text-primary"
               >
                 {r.headword}
-                <DictionaryBadge id={r.dictionary_id} className="border-none bg-transparent p-0 text-[10px] opacity-70 group-hover:opacity-100" />
+                <DictionaryBadge
+                  id={r.dictionary_id}
+                  className="border-none bg-transparent p-0 text-[10px] opacity-70 group-hover:opacity-100"
+                />
               </TermLink>
             ))}
           </div>
@@ -128,7 +138,9 @@ function ResultList({ groups }: { groups: SearchGroup[] }) {
               <DictionaryBadge key={d} id={d} />
             ))}
           </div>
-          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{g.snippet}</p>
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {g.snippet}
+          </p>
         </li>
       ))}
     </ul>

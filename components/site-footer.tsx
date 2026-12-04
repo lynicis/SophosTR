@@ -8,10 +8,12 @@ export async function SiteFooter() {
     <footer className="mt-16 border-t border-border/70 bg-card/50">
       <div className="mx-auto grid max-w-5xl gap-8 px-4 py-10 text-sm sm:grid-cols-3 sm:px-6">
         <div>
-          <p className="font-serif text-lg font-semibold text-primary">Sophos</p>
+          <p className="font-serif text-lg font-semibold text-primary">
+            Sophos
+          </p>
           <p className="mt-2 text-muted-foreground">
-            Dört Türkçe felsefe sözlüğünden derlenen terimler. Tanımlar kaynak sözlüklerden OCR
-            yoluyla çıkarılmıştır.
+            Dört Türkçe felsefe sözlüğünden derlenen terimler. Tanımlar kaynak
+            sözlüklerden OCR yoluyla çıkarılmıştır.
           </p>
         </div>
         <div>
@@ -19,7 +21,10 @@ export async function SiteFooter() {
           <ul className="space-y-1.5 text-muted-foreground">
             {dictionaries.map((d) => (
               <li key={d.id}>
-                <Link href={`/dictionary/${d.id}`} className="transition-colors hover:text-foreground">
+                <Link
+                  href={`/dictionary/${d.id}`}
+                  className="transition-colors hover:text-foreground"
+                >
                   {d.title}
                 </Link>
               </li>
@@ -53,8 +58,9 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground">
-        REMOVED buradaki içerik araştırma ve dil amaçlıdır. OCR kaynaklı
-        hatalar olabilir. · Koyu/açık mod için <kbd className="rounded border border-border px-1">d</kbd>
+        REMOVED buradaki içerik araştırma ve dil
+        amaçlıdır. OCR kaynaklı hatalar olabilir. · Koyu/açık mod için{" "}
+        <kbd className="rounded border border-border px-1">d</kbd>
       </div>
     </footer>
   )
