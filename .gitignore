@@ -40,3 +40,6 @@ next-env.d.ts
 .neon
 /dist/
 .vinext/
+
+# Generated private migration payloads
+/sql/private/

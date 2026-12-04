@@ -22,6 +22,24 @@ bun run dev
 embeddings locally with `Xenova/multilingual-e5-small` (384 dims, cached under `~/.cache/huggingface`)
 and stores them as `vector(384)` with an HNSW cosine index.
 
+## Reviewed anonymous concepts migration
+
+This optional PostgreSQL migration adds `public.anonymous_concepts` alongside the existing
+tables. It does not switch the website to the anonymous dataset. The generated SQL is ignored by
+Git and accepts the reviewed four-column anonymous export, not the full attributed CSV.
+
+```bash
+python3 scripts/build-anonymous-migration.py ../sophos-tr-dataset/data/entries.anonymous.csv
+
+# Set DATABASE_URL to the target Neon branch's direct connection string, then apply:
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/private/0001_anonymous_concepts.up.sql
+
+# Roll back on the same branch only if needed. This deletes the anonymous table and its data.
+psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/private/0001_anonymous_concepts.down.sql
+```
+
+Use a test branch first. The migration requires no extensions and never runs the legacy rebuild.
+
 ## Running with vinext
 
 The app also runs on [vinext](https://vinext.dev), a Vite-based reimplementation of the Next.js API
