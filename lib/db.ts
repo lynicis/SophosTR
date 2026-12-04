@@ -76,10 +76,10 @@ export async function getDictionaries(): Promise<
   (Dictionary & { count: number })[]
 > {
   const rows = await db()`
-    SELECT d.id, COUNT(e.id)::int AS count
-    FROM dictionaries d LEFT JOIN entries e ON e.dictionary_id = d.id
-    GROUP BY d.id
-    ORDER BY d.id`
+    SELECT dictionary_id AS id, COUNT(*)::int AS count
+    FROM entries
+    GROUP BY dictionary_id
+    ORDER BY dictionary_id`
   return rows as (Dictionary & { count: number })[]
 }
 
@@ -87,10 +87,10 @@ export async function getDictionary(
   id: string
 ): Promise<(Dictionary & { count: number }) | null> {
   const rows = await db()`
-    SELECT d.id, COUNT(e.id)::int AS count
-    FROM dictionaries d LEFT JOIN entries e ON e.dictionary_id = d.id
-    WHERE d.id = ${id}
-    GROUP BY d.id`
+    SELECT dictionary_id AS id, COUNT(*)::int AS count
+    FROM entries
+    WHERE dictionary_id = ${id}
+    GROUP BY dictionary_id`
   return (rows[0] as Dictionary & { count: number }) ?? null
 }
 
