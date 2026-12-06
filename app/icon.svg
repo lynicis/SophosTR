@@ -7,7 +7,21 @@
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#tile)"/>
   <rect x="10" y="10" width="492" height="492" rx="103" fill="none" stroke="#f7f1e6" stroke-opacity="0.22" stroke-width="6"/>
-  <text x="246" y="374" text-anchor="middle" fill="#f7f1e6"
-        font-family="Georgia, 'Times New Roman', Times, serif" font-size="360" font-weight="600">S</text>
-  <circle cx="368" cy="128" r="20" fill="#e8c47a"/>
+  <!-- owl of Athena, mark of wisdom: one silhouette, tufts merged into the head -->
+  <path d="M 256 150
+           C 234 150 212 155 196 166
+           L 140 102
+           L 180 214
+           C 146 244 128 272 128 304
+           C 128 366 186 410 256 410
+           C 326 410 384 366 384 304
+           C 384 272 366 244 332 214
+           L 372 102
+           L 316 166
+           C 300 155 278 150 256 150 Z" fill="#f7f1e6"/>
+  <circle cx="204" cy="262" r="46" fill="#7f2724"/>
+  <circle cx="308" cy="262" r="46" fill="#7f2724"/>
+  <circle cx="204" cy="262" r="15" fill="#e8c47a"/>
+  <circle cx="308" cy="262" r="15" fill="#e8c47a"/>
+  <path d="M 256 306 L 280 336 L 256 366 L 232 336 Z" fill="#7f2724"/>
 </svg>
