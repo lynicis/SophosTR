@@ -16,6 +16,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       DATABASE_URL: bindings.secret(),
+      IMAGES: bindings.images(),
       VINEXT_KV_CACHE: bindings.kv(),
     },
   }),
