@@ -106,16 +106,16 @@ export default async function HomePage() {
             headword={wordOfDay.headword}
             className="group block rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-shadow hover:shadow-md sm:p-8"
           >
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex items-baseline justify-between gap-4">
               <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
-                Günün Terimi
-              </p>
-              <p className="text-xs text-muted-foreground/70">
-                {new Date().toLocaleDateString("tr-TR", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
+                Günün Terimi{" "}
+                <span className="font-normal tracking-normal text-muted-foreground/70 normal-case">
+                  {new Date().toLocaleDateString("tr-TR", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
               </p>
               <ArrowRight
                 aria-hidden
