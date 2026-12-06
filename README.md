@@ -1,6 +1,7 @@
 # Sophos — Türkçe Felsefe Terimleri Sözlüğü
 
-Next.js website for the [SophosTR dataset](https://github.com/lynicis/SophosTR-dataset).
+Next.js website for the [SophosTR dataset](https://github.com/lynicis/SophosTR-dataset),
+also published on [Hugging Face](https://huggingface.co/datasets/Lynicis/sophos-tr-dataset).
 Search covers the normalized Sophos terms in Neon Postgres: exact, prefix, full-text,
 and typo-tolerant search, plus pgvector similarity.
 
