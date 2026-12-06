@@ -41,7 +41,7 @@ export async function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Hugging Face örneği
+                Hugging Face
               </a>
             </li>
           </ul>
