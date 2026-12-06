@@ -1,6 +1,6 @@
+import "./globals.css"
 import type { Metadata } from "next"
 import { Fraunces, Inter } from "next/font/google"
-
 import { SITE_URL } from "@/lib/site"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
