@@ -8,6 +8,7 @@ import {
   getHeadwordSuggestions,
   getSimilarTerms,
   getTerm,
+  MAX_QUERY_LENGTH,
   type TermData,
   type TermDescription,
 } from "@/lib/db"
@@ -33,9 +34,9 @@ const LANG_LABELS: Record<string, string> = {
 /** Route params arrive URL-encoded; headwords contain spaces, slashes and Turkish letters. */
 function decodeSlug(raw: string): string {
   try {
-    return decodeURIComponent(raw)
+    return decodeURIComponent(raw).slice(0, MAX_QUERY_LENGTH)
   } catch {
-    return raw
+    return raw.slice(0, MAX_QUERY_LENGTH)
   }
 }
 
@@ -100,7 +101,9 @@ export default async function TermPage({ params }: { params: Params }) {
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <div className="mb-8">
         <SearchBox />

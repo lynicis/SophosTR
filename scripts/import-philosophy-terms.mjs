@@ -46,7 +46,8 @@ CREATE TABLE philosophy_terms (
   embedding vector(384)
 );
 
-CREATE INDEX idx_philosophy_terms_search ON philosophy_terms USING gin (search)`
+CREATE INDEX idx_philosophy_terms_search ON philosophy_terms USING gin (search);
+CREATE INDEX idx_philosophy_terms_term_trgm ON philosophy_terms USING gin (${FOLD("term")} gin_trgm_ops)`
 
 const COLUMNS = ["term", "descriptions", "aliases", "cross_references", "redirect_targets", "in_other_langs", "original_terms", "record_ids"]
 
@@ -64,11 +65,19 @@ const rows = raw.trimStart().startsWith("[")
     })
 const terms = []
 const seen = new Set()
+const ARRAY_COLUMNS = ["descriptions", "aliases", "cross_references", "redirect_targets", "original_terms", "record_ids"]
+
 for (const [i, row] of rows.entries()) {
   for (const col of COLUMNS) {
     if (!(col in row)) throw new Error(`Missing "${col}" at entry ${i + 1}`)
   }
   if (typeof row.term !== "string" || !row.term.trim()) throw new Error(`Empty term at entry ${i + 1}`)
+  for (const col of ARRAY_COLUMNS) {
+    if (!Array.isArray(row[col])) throw new Error(`Expected array for "${col}" at entry ${i + 1}`)
+  }
+  if (row.in_other_langs === null || typeof row.in_other_langs !== "object" || Array.isArray(row.in_other_langs)) {
+    throw new Error(`Expected object for "in_other_langs" at entry ${i + 1}`)
+  }
   if (seen.has(row.term)) throw new Error(`Duplicate term at entry ${i + 1}: ${row.term}`)
   seen.add(row.term)
   // denormalized text columns for search: full-text index, snippets, embeddings
@@ -107,9 +116,15 @@ for (let pos = 0; pos < terms.length; pos += BATCH) {
 }
 console.log("")
 
+const HF_MODEL_ID = "Xenova/multilingual-e5-small"
+const HF_MODEL_REVISION = "761b726dd34fb83930e26aab4e9ac3899aa1fa78"
+
 console.log(`Embedding ${terms.length} terms locally (multilingual-e5-small, 384 dims)…`)
 const { pipeline } = await import("@huggingface/transformers")
-const extractor = await pipeline("feature-extraction", "Xenova/multilingual-e5-small", { dtype: "q8" })
+const extractor = await pipeline("feature-extraction", HF_MODEL_ID, {
+  dtype: "q8",
+  revision: HF_MODEL_REVISION,
+})
 
 const EMB_BATCH = 32
 for (let pos = 0; pos < terms.length; pos += EMB_BATCH) {
@@ -129,6 +144,11 @@ for (let pos = 0; pos < terms.length; pos += EMB_BATCH) {
   process.stdout.write(`\r  embedded ${Math.min(pos + EMB_BATCH, terms.length)}/${terms.length}`)
 }
 console.log("")
+
+console.log("Creating pgvector HNSW index…")
+await sql.query(
+  `CREATE INDEX idx_philosophy_terms_embedding ON philosophy_terms USING hnsw (embedding vector_cosine_ops)`
+)
 
 const stats = await sql`
   SELECT (SELECT COUNT(*) FROM philosophy_terms) AS terms,

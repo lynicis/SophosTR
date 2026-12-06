@@ -24,7 +24,7 @@ const TR_FOLD: Record<string, string> = {
 
 /** Diacritics- and Turkish-letter-folded search key (matches DB *_normalized columns). */
 export function fold(s: string): string {
-  let key = trLower(s)
+  let key = trLower(s.replace(/\u0000/g, ""))
     .replace(/[çğıöşüâîû]/g, (c) => TR_FOLD[c] ?? c)
     .normalize("NFD")
     .replace(/\p{M}/gu, "")

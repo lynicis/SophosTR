@@ -8,6 +8,7 @@ export default defineConfig({
     // serve only via the sophos.lynicis.dev custom domain; the workers.dev
     // hostname would duplicate every page (no canonical survives a second host)
     workersDev: false,
+    previewUrls: false,
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
