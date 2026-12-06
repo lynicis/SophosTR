@@ -1,6 +1,9 @@
 import Link from "next/link"
 
 import { getDictionaries } from "@/lib/db"
+
+import { ISSUES_URL } from "@/components/report-button"
+
 import { dictionaryLabel } from "@/components/dictionary-badge"
 
 export async function SiteFooter() {
@@ -42,6 +45,26 @@ export async function SiteFooter() {
                 rel="noopener noreferrer"
               >
                 Hugging Face
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${ISSUES_URL}?title=${encodeURIComponent("Terim önerisi")}&body=${encodeURIComponent("**Terim:**\n\n**Tanım / kaynak:**\n")}`}
+                className="transition-colors hover:text-foreground"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Terim öner
+              </a>
+            </li>
+            <li>
+              <a
+                href={`${ISSUES_URL}?title=${encodeURIComponent("Düzeltme: ")}`}
+                className="transition-colors hover:text-foreground"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Düzeltme bildir
               </a>
             </li>
           </ul>

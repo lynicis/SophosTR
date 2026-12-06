@@ -1,6 +1,6 @@
 import { Flag } from "lucide-react"
 
-const ISSUES_URL = "https://github.com/lynicis/SophosTR-dataset/issues/new"
+export const ISSUES_URL = "https://github.com/lynicis/SophosTR/issues/new"
 
 /** Opens a prefilled GitHub issue with the description's context — for OCR/content fixes and site bugs. */
 export function ReportButton({
