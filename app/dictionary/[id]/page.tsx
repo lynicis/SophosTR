@@ -22,8 +22,9 @@ export async function generateMetadata({
   const dict = await getDictionary(id)
   if (!dict) return { title: "Sözlük bulunamadı" }
   return {
-    title: dictionaryLabel(dict.id),
-    description: `${dictionaryLabel(dict.id)} · terim listesi.`,
+    title: `${dictionaryLabel(dict.id)} — alfabetik felsefe terim listesi`,
+    description: `Kaynak sözlükten derlenen ${dict.count.toLocaleString("tr-TR")} felsefe terimi; tanımlar için terim sayfalarına gidin.`,
+    alternates: { canonical: `/dictionary/${id}` },
   }
 }
 

@@ -1,7 +1,9 @@
+import type { Metadata } from "next"
 import Image from "next/image"
 import { ArrowRight, BookOpen, Download } from "lucide-react"
 
 import { SearchBox } from "@/components/search-box"
+import { SITE_URL } from "@/lib/site"
 import { TermLink } from "@/components/term-link"
 import { getStats, getWordOfDay } from "@/lib/db"
 
@@ -11,7 +13,7 @@ const DOWNLOADS = [
     name: "StarDict",
     format: "ZIP",
     file: "sophos-tr-stardict.zip",
-    size: "5,3 MB",
+    size: "9,9 MB",
     description:
       "GoldenDict, KOReader ve StarDict uyumlu uygulamalar için hazır sözlük.",
   },
@@ -19,7 +21,7 @@ const DOWNLOADS = [
     name: "Dict.org (dictd)",
     format: "ZIP",
     file: "sophos-tr-dictd.zip",
-    size: "5,6 MB",
+    size: "11,5 MB",
     description:
       "dictd sunucusu için veritabanı; örnek yapılandırma paketin içinde.",
   },
@@ -27,7 +29,7 @@ const DOWNLOADS = [
     name: "Kobo",
     format: "ZIP",
     file: "sophos-tr-kobo.zip",
-    size: "6,9 MB",
+    size: "7,2 MB",
     description:
       "Hazır Kobo sözlüğü; zip dosyasını .kobo/custom-dict/ klasörüne kopyalayın.",
   },
@@ -35,7 +37,7 @@ const DOWNLOADS = [
     name: "Kindle",
     format: "MOBI",
     file: "sophos-tr-kindle.mobi",
-    size: "10,0 MB",
+    size: "8,9 MB",
     description:
       "Hazır Kindle sözlüğü (MOBI); USB ile documents/dictionaries/ klasörüne kopyalayın.",
   },
@@ -43,7 +45,7 @@ const DOWNLOADS = [
     name: "EPUB",
     format: "EPUB",
     file: "sophos-tr.epub",
-    size: "5,4 MB",
+    size: "15,4 MB",
     description:
       "Alfabetik gezinmeli başvuru e-kitabı; açılır sözlük değildir.",
   },
@@ -51,13 +53,34 @@ const DOWNLOADS = [
 
 export const revalidate = 3600
 
+export const metadata: Metadata = { alternates: { canonical: "/" } }
+
 const tr = (n: number) => n.toLocaleString("tr-TR")
 
 export default async function HomePage() {
   const [stats, wordOfDay] = await Promise.all([getStats(), getWordOfDay()])
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Sophos",
+    url: SITE_URL,
+    inLanguage: "tr",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  }
 
   return (
     <div className="relative">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* brand wash behind the hero — full-bleed from just below the header */}
       <div
         aria-hidden
@@ -68,7 +91,7 @@ export default async function HomePage() {
         <section className="pt-16 pb-12 text-center sm:pt-24">
         <Image
           src="/icon.svg"
-          alt=""
+          alt="Sophos — Türkçe felsefe sözlüğü baykuş logosu"
           width={64}
           height={64}
           unoptimized

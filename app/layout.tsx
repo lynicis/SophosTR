@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Fraunces, Inter } from "next/font/google"
 
-import "./globals.css"
+import { SITE_URL } from "@/lib/site"
 import { SiteHeader } from "@/components/site-header"
 import { SiteFooter } from "@/components/site-footer"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -16,12 +16,21 @@ const fraunces = Fraunces({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Sophos — Türkçe Felsefe Terimleri Sözlüğü",
     template: "%s — Sophos",
   },
   description:
-    "Türkçe felsefe sözlüğünden derlenen terimler. Her terimin tanımını ve yabancı karşılığını terim sayfasında görün.",
+    "Türkçe felsefe terimleri sözlüğü: terim tanımları, yabancı karşılıkları ve çapraz başvurular tek aramada. E-okuyucular için hazır sözlük dosyaları ücretsiz.",
+  openGraph: {
+    type: "website",
+    siteName: "Sophos",
+    locale: "tr_TR",
+    url: "/",
+    images: ["/logo.png"],
+  },
+  twitter: { card: "summary" },
 }
 
 export default function RootLayout({

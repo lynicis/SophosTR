@@ -1,5 +1,7 @@
 import Link from "next/link"
 
+import { termSlug } from "@/lib/slug"
+
 /** Link to a term page; headwords contain spaces, slashes and Turkish letters. */
 export function TermLink({
   headword,
@@ -11,7 +13,7 @@ export function TermLink({
   children?: React.ReactNode
 }) {
   return (
-    <Link href={`/term/${encodeURIComponent(headword)}`} className={className}>
+    <Link href={`/term/${encodeURIComponent(termSlug(headword))}`} className={className}>
       {children ?? headword}
     </Link>
   )

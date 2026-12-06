@@ -5,6 +5,9 @@ export default defineConfig({
     name: "sophos-tr",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-04",
+    // serve only via the sophos.lynicis.dev custom domain; the workers.dev
+    // hostname would duplicate every page (no canonical survives a second host)
+    workersDev: false,
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",

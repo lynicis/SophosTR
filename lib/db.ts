@@ -301,7 +301,8 @@ type TermRow = {
   redirect_targets: string[]
 }
 
-/** All terms whose folded term or alias matches the key, with their descriptions. */
+/** All terms whose folded term or alias matches the key — directly or with
+ *  spaces dashed, i.e. termSlug(headword) — with their descriptions. */
 export async function getTerm(headwordNorm: string): Promise<TermData[]> {
   const sql = db()
   const rows = (await sql`
@@ -309,7 +310,7 @@ export async function getTerm(headwordNorm: string): Promise<TermData[]> {
     SELECT DISTINCT p.term, p.descriptions, p.aliases, p.cross_references, p.redirect_targets
     FROM philosophy_terms p
     JOIN term_forms f ON f.term = p.term
-    WHERE f.key = ${headwordNorm}
+    WHERE f.key = ${headwordNorm} OR replace(f.key, ' ', '-') = ${headwordNorm}
     ORDER BY p.term`) as TermRow[]
   return rows.map((r) => ({
     term: r.term,
@@ -377,4 +378,12 @@ export async function getEntriesByLetter(
     snippet: string
   }[]
   return { total: count, rows }
+}
+
+/** Canonical headwords for the sitemap (one URL per term). */
+export async function getSitemapTerms(): Promise<string[]> {
+  const rows = (await db()`SELECT term FROM philosophy_terms ORDER BY sort_order`) as {
+    term: string
+  }[]
+  return rows.map((r) => r.term)
 }

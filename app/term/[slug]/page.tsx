@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 
 import { DictionaryBadge } from "@/components/dictionary-badge"
 import { SearchBox } from "@/components/search-box"
@@ -13,6 +13,8 @@ import {
 } from "@/lib/db"
 import { ReportButton } from "@/components/report-button"
 import { fold } from "@/lib/fold"
+import { termSlug } from "@/lib/slug"
+import { SITE_URL } from "@/lib/site"
 
 type Params = Promise<{ slug: string }>
 
@@ -47,46 +49,58 @@ export async function generateMetadata({
   const first = terms[0]
   if (!first) return { title: "Terim bulunamadı" }
   return {
-    title: first.term,
-    description: first.descriptions[0]?.definition.replace(/\s+/g, " ").slice(0, 160),
+    title: `${first.term} nedir?`,
+    description: first.descriptions[0]?.definition
+      .replace(/\s+/g, " ")
+      .slice(0, 160),
+    alternates: { canonical: `/term/${encodeURIComponent(termSlug(first.term))}` },
+    openGraph: {
+      title: first.term,
+      description: first.descriptions[0]?.definition.replace(/\s+/g, " ").slice(0, 160),
+      url: `/term/${encodeURIComponent(termSlug(first.term))}`,
+      type: "article",
+    },
   }
 }
 
 export default async function TermPage({ params }: { params: Params }) {
   const { slug } = await params
-  const key = fold(decodeSlug(slug))
+  const decoded = decodeSlug(slug)
+  const key = fold(decoded)
   const terms = await getTerm(key)
 
   if (terms.length === 0) {
-    const suggestions = await getHeadwordSuggestions(key)
+    // slugs dash spaces, so try both separators before giving up
+    let suggestions = await getHeadwordSuggestions(fold(decoded.replace(/-/g, " ")))
+    if (suggestions.length === 0) suggestions = await getHeadwordSuggestions(key)
     if (suggestions.length === 0) notFound()
-    return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
-        <h1 className="font-serif text-3xl font-semibold tracking-tight">
-          <span className="text-primary">“{decodeSlug(slug)}”</span> için terim
-          bulunamadı
-        </h1>
-        <p className="mt-3 text-muted-foreground">Bununla başlayan terimler:</p>
-        <ul className="mt-4 flex flex-wrap justify-center gap-2">
-          {suggestions.map((s) => (
-            <li key={s}>
-              <TermLink
-                headword={s}
-                className="rounded-full border border-border bg-card px-3 py-1 text-sm transition-colors hover:border-ring hover:text-primary"
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-    )
+    // near-miss slugs redirect to search (it renders the same suggestions) instead of
+    // returning 200 "not found" pages that search engines index as soft-404s
+    redirect(`/search?q=${encodeURIComponent(decoded)}`)
   }
 
   const display = terms[0].term
-  const similar = await getSimilarTerms(key, 8)
+  const similar = await getSimilarTerms(fold(display), 8)
   const entryCount = terms.reduce((n, t) => n + t.descriptions.length, 0)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    name: display,
+    description: terms[0].descriptions[0]?.definition.replace(/\s+/g, " "),
+    url: `${SITE_URL}/term/${encodeURIComponent(termSlug(display))}`,
+    inDefinedTermSet: {
+      "@type": "DefinedTermSet",
+      name: "Sophos Felsefe Sözlüğü",
+      url: `${SITE_URL}/`,
+    },
+  }
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="mb-8">
         <SearchBox />
       </div>

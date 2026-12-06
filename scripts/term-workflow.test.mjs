@@ -21,7 +21,7 @@ test("aliases return the canonical term in search and typeahead", async () => {
   // "abderalı filozoflar" is an alias of "abdera okulu".
   const query = encodeURIComponent("abderali filozoflar")
   const search = await (await get(`/search?q=${query}`)).text()
-  assert.match(search, /href="\/term\/abdera%20okulu"/)
+  assert.match(search, /href="\/term\/abdera-okulu"/)
   const { suggestions } = await (await get(`/api/suggest?q=${query}`)).json()
   assert.ok(suggestions.some(({ headword }) => headword === "abdera okulu"))
 })

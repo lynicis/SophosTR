@@ -7,6 +7,7 @@ import { Search } from "lucide-react"
 import { DictionaryBadge } from "@/components/dictionary-badge"
 import type { Suggestion } from "@/lib/db"
 import { cn } from "@/lib/utils"
+import { termSlug } from "@/lib/slug"
 
 /** Server-rendered GET form to /search with a typeahead dropdown of term recommendations. */
 export function SearchBox({
@@ -86,7 +87,7 @@ export function SearchBox({
   function goTo(headword: string) {
     setOpen(false)
     setValue(headword)
-    router.push(`/term/${encodeURIComponent(headword)}`)
+    router.push(`/term/${encodeURIComponent(termSlug(headword))}`)
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {

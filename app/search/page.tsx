@@ -7,7 +7,10 @@ import { TermLink } from "@/components/term-link"
 import { getSimilarTerms, search, type SearchGroup } from "@/lib/db"
 import { fold } from "@/lib/fold"
 
-export const metadata: Metadata = { title: "Arama" }
+export const metadata: Metadata = {
+  title: "Arama",
+  robots: { index: false, follow: true },
+}
 
 export default async function SearchPage({
   searchParams,
