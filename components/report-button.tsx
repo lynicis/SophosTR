@@ -1,19 +1,19 @@
 import { Flag } from "lucide-react"
 
-import type { TermEntry } from "@/lib/db"
-import { dictionaryLabel } from "@/components/dictionary-badge"
-
 const ISSUES_URL = "https://github.com/lynicis/SophosTR-dataset/issues/new"
 
-/** Opens a prefilled GitHub issue with the entry's context — for OCR/content fixes and site bugs. */
-export function ReportButton({ entry }: { entry: TermEntry }) {
-  const title = `Düzeltme: ${entry.headword} (${entry.dictionary_id})`
+/** Opens a prefilled GitHub issue with the description's context — for OCR/content fixes and site bugs. */
+export function ReportButton({
+  term,
+  recordId,
+}: {
+  term: string
+  recordId: string | null
+}) {
+  const title = `Düzeltme: ${term}`
   const body = [
-    `**Terim:** ${entry.headword}`,
-    `**${entry.id === null ? "Kaynak" : "Sözlük"}:** ${dictionaryLabel(entry.dictionary_id)}`,
-    ...(entry.id === null
-      ? []
-      : [`**Girdi:** #${entry.id}${entry.page ? ` (s. ${entry.page})` : ""}`]),
+    `**Terim:** ${term}`,
+    ...(recordId ? [`**Kayıt:** ${recordId}`] : []),
     "",
     "**Sorun türü:** içerik düzeltmesi ya da site hatası (uygun olanı seçin)",
     "",

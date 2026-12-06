@@ -1,22 +1,55 @@
 import Image from "next/image"
-import Link from "next/link"
-import { ArrowRight, BookOpen } from "lucide-react"
+import { ArrowRight, BookOpen, Download } from "lucide-react"
 
-import { DictionaryBadge, dictionaryLabel } from "@/components/dictionary-badge"
 import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
-import { getDictionaries, getStats, getWordOfDay } from "@/lib/db"
+import { getStats, getWordOfDay } from "@/lib/db"
+
+/** Dictionary exports for e-readers and dictionary apps (built from the same corpus). */
+const DOWNLOADS = [
+  {
+    name: "StarDict",
+    file: "sophos-tr-stardict.zip",
+    size: "5,3 MB",
+    description:
+      "GoldenDict, KOReader ve StarDict uyumlu uygulamalar için hazır sözlük.",
+  },
+  {
+    name: "Dict.org (dictd)",
+    file: "sophos-tr-dictd.zip",
+    size: "5,6 MB",
+    description:
+      "dictd sunucusu için veritabanı; örnek yapılandırma paketin içinde.",
+  },
+  {
+    name: "Kobo",
+    file: "sophos-tr-kobo.zip",
+    size: "6,9 MB",
+    description:
+      "Hazır Kobo sözlüğü; zip dosyasını .kobo/custom-dict/ klasörüne kopyalayın.",
+  },
+  {
+    name: "Kindle",
+    file: "sophos-tr-kindle.mobi",
+    size: "10,0 MB",
+    description:
+      "Hazır Kindle sözlüğü (MOBI); USB ile documents/dictionaries/ klasörüne kopyalayın.",
+  },
+  {
+    name: "EPUB",
+    file: "sophos-tr.epub",
+    size: "5,4 MB",
+    description:
+      "Alfabetik gezinmeli başvuru e-kitabı; açılır sözlük değildir.",
+  },
+]
 
 export const revalidate = 3600
 
 const tr = (n: number) => n.toLocaleString("tr-TR")
 
 export default async function HomePage() {
-  const [dictionaries, stats, wordOfDay] = await Promise.all([
-    getDictionaries(),
-    getStats(),
-    getWordOfDay(),
-  ])
+  const [stats, wordOfDay] = await Promise.all([getStats(), getWordOfDay()])
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
@@ -81,35 +114,6 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Dictionaries */}
-      <section id="sozlukler" className="mb-12 scroll-mt-20">
-        <div className="mb-4 flex items-center gap-2">
-          <BookOpen aria-hidden className="size-4 text-muted-foreground" />
-          <h2 className="font-serif text-2xl font-semibold tracking-tight">
-            Sözlük
-          </h2>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {dictionaries.map((d) => (
-            <Link
-              key={d.id}
-              href={`/dictionary/${d.id}`}
-              className="group rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-serif text-lg leading-snug font-semibold tracking-tight group-hover:text-primary">
-                  {dictionaryLabel(d.id)}
-                </h3>
-                <DictionaryBadge id={d.id} />
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">
-                {tr(d.count)} girdi
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* Stats */}
       <section className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {[
@@ -127,6 +131,46 @@ export default async function HomePage() {
             <p className="mt-1 text-xs text-muted-foreground">{s.label}</p>
           </div>
         ))}
+      </section>
+
+      {/* E-book dictionary downloads */}
+      <section id="indir" className="mt-12 mb-4 scroll-mt-20">
+        <div className="mb-4 flex items-center gap-2">
+          <BookOpen aria-hidden className="size-4 text-muted-foreground" />
+          <h2 className="font-serif text-2xl font-semibold tracking-tight">
+            E-kitap sözlükleri
+          </h2>
+        </div>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Aynı içerik e-okuyucu ve sözlük uygulamaları için hazırlandı; tüm
+          biçimler kullanıma hazırdır.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {DOWNLOADS.map((d) => (
+            <a
+              key={d.file}
+              href={`/downloads/${d.file}`}
+              download
+              className="group rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="font-serif text-lg leading-snug font-semibold tracking-tight group-hover:text-primary">
+                  {d.name}
+                </h3>
+                <Download
+                  aria-hidden
+                  className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                />
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                {d.description}
+              </p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                {d.file} · {d.size}
+              </p>
+            </a>
+          ))}
+        </div>
       </section>
     </div>
   )

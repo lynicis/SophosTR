@@ -6,10 +6,6 @@ const STYLES: Record<string, { label: string; className: string }> = {
     className:
       "border-amber-600/30 bg-amber-500/10 text-amber-800 dark:text-amber-300",
   },
-  sophos: {
-    label: "Sentez tanım",
-    className: "border-primary/30 bg-primary/10 text-primary",
-  },
 }
 
 /** Neutral label for a dictionary id; never falls back to the id itself. */

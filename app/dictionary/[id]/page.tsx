@@ -39,7 +39,7 @@ export default async function DictionaryPage({
   if (!dict) notFound()
 
   const sp = await searchParams
-  const letterCounts = await getLetterCounts(id)
+  const letterCounts = await getLetterCounts()
 
   // data-driven letter tabs: Turkish alphabet order, extras appended
   const counts = new Map<string, number>()
@@ -65,7 +65,7 @@ export default async function DictionaryPage({
   )
   const page = Math.min(Math.max(1, Number(sp.page) || 1), totalPages)
 
-  const { rows } = await getEntriesByLetter(id, chars, page, PER_PAGE)
+  const { rows } = await getEntriesByLetter(chars, page, PER_PAGE)
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
