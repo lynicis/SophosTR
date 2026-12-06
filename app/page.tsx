@@ -9,6 +9,7 @@ import { getStats, getWordOfDay } from "@/lib/db"
 const DOWNLOADS = [
   {
     name: "StarDict",
+    format: "ZIP",
     file: "sophos-tr-stardict.zip",
     size: "5,3 MB",
     description:
@@ -16,6 +17,7 @@ const DOWNLOADS = [
   },
   {
     name: "Dict.org (dictd)",
+    format: "ZIP",
     file: "sophos-tr-dictd.zip",
     size: "5,6 MB",
     description:
@@ -23,6 +25,7 @@ const DOWNLOADS = [
   },
   {
     name: "Kobo",
+    format: "ZIP",
     file: "sophos-tr-kobo.zip",
     size: "6,9 MB",
     description:
@@ -30,6 +33,7 @@ const DOWNLOADS = [
   },
   {
     name: "Kindle",
+    format: "MOBI",
     file: "sophos-tr-kindle.mobi",
     size: "10,0 MB",
     description:
@@ -37,6 +41,7 @@ const DOWNLOADS = [
   },
   {
     name: "EPUB",
+    format: "EPUB",
     file: "sophos-tr.epub",
     size: "5,4 MB",
     description:
@@ -54,7 +59,11 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6">
       {/* Hero */}
-      <section className="pt-16 pb-12 text-center sm:pt-24">
+      <section className="relative pt-16 pb-12 text-center sm:pt-24">
+        <div
+          aria-hidden
+          className="absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-primary/[0.07] via-primary/[0.02] to-transparent"
+        />
         <Image
           src="/icon.svg"
           alt=""
@@ -98,6 +107,13 @@ export default async function HomePage() {
             <div className="flex items-center justify-between gap-4">
               <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
                 Günün Terimi
+              </p>
+              <p className="text-xs text-muted-foreground/70">
+                {new Date().toLocaleDateString("tr-TR", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
               </p>
               <ArrowRight
                 aria-hidden
@@ -145,28 +161,32 @@ export default async function HomePage() {
           Aynı içerik e-okuyucu ve sözlük uygulamaları için hazırlandı; tüm
           biçimler kullanıma hazırdır.
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {DOWNLOADS.map((d) => (
             <a
               key={d.file}
               href={`/downloads/${d.file}`}
               download
-              className="group rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
+              className="group flex flex-col rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-serif text-lg leading-snug font-semibold tracking-tight group-hover:text-primary">
                   {d.name}
                 </h3>
-                <Download
-                  aria-hidden
-                  className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
-                />
+                <span className="mt-0.5 shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground">
+                  {d.format}
+                </span>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                 {d.description}
               </p>
-              <p className="mt-3 text-xs text-muted-foreground">
-                {d.file} · {d.size}
+              <p className="mt-4 flex items-center gap-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+                <Download
+                  aria-hidden
+                  className="size-3.5 shrink-0 transition-colors group-hover:text-primary"
+                />
+                <span className="truncate">{d.file}</span>
+                <span className="ml-auto shrink-0">{d.size}</span>
               </p>
             </a>
           ))}

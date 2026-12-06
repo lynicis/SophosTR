@@ -142,7 +142,7 @@ function TermSection({ term, showTitle }: { term: TermData; showTitle: boolean }
           {term.term}
         </h2>
       )}
-      <div className="space-y-7">
+      <div className="divide-y divide-border/60">
         {term.descriptions.map((d, i) => (
           <EntryBlock
             key={d.record_id ?? i}
@@ -185,7 +185,7 @@ function EntryBlock({
   description: TermDescription
 }) {
   return (
-    <div>
+    <div className="py-6 first:pt-0 last:pb-0">
       <p className="font-serif text-[1.05rem] leading-relaxed whitespace-pre-line">
         {description.definition}
       </p>
