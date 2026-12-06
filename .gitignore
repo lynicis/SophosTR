@@ -45,3 +45,11 @@ next-env.d.ts
 # Generated private migration payloads
 /sql/private/
 .cloudflare/
+
+# Secrets & local ingestion artifacts
+*.key
+*.p12
+*.pfx
+credentials.json
+.dev.vars
+source/

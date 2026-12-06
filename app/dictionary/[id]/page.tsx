@@ -57,16 +57,21 @@ export default async function DictionaryPage({
     return ia - ib
   })
 
-  const active = sp.letter && counts.has(sp.letter) ? sp.letter : tabs[0]
+  const active = sp.letter && counts.has(sp.letter) ? sp.letter : (tabs[0] ?? "")
   // match both case variants of the letter in the stored headword
-  const chars = [active, trUpperChar(active)]
+  const chars = active ? [active, trUpperChar(active)] : []
   const totalPages = Math.max(
     1,
     Math.ceil((counts.get(active) ?? 0) / PER_PAGE)
   )
-  const page = Math.min(Math.max(1, Number(sp.page) || 1), totalPages)
+  const rawPage = Number(sp.page)
+  const parsedPage = Number.isFinite(rawPage) ? Math.trunc(rawPage) : 1
+  const page = Math.min(Math.max(1, parsedPage), totalPages)
 
-  const { rows } = await getEntriesByLetter(chars, page, PER_PAGE)
+  const { rows } =
+    chars.length > 0
+      ? await getEntriesByLetter(chars, page, PER_PAGE)
+      : { rows: [] }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">

@@ -4,7 +4,7 @@ import { SearchX } from "lucide-react"
 import { DictionaryBadge } from "@/components/dictionary-badge"
 import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
-import { getSimilarTerms, search, type SearchGroup } from "@/lib/db"
+import { getSimilarTerms, MAX_QUERY_LENGTH, search, type SearchGroup } from "@/lib/db"
 import { fold } from "@/lib/fold"
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default async function SearchPage({
 }) {
   const params = await searchParams
   const raw = Array.isArray(params.q) ? params.q[0] : params.q
-  const query = (raw ?? "").trim()
+  const query = (raw ?? "").trim().slice(0, MAX_QUERY_LENGTH)
 
   if (!query) {
     return (

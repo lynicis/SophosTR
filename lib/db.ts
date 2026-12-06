@@ -1,9 +1,13 @@
 // Data layer: Neon Postgres client + all queries for the dictionary site.
 // Content source: public.philosophy_terms (normalized, deduplicated corpus).
 
+import { cache } from "react"
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless"
 
 import { escapeLike, fold } from "@/lib/fold"
+
+export const MAX_QUERY_LENGTH = 120
+const MAX_SEARCH_TOKENS = 8
 
 let client: NeonQueryFunction<false, false> | null = null
 
@@ -145,7 +149,7 @@ export type SearchResult = {
 }
 
 export async function search(query: string, limit = 30): Promise<SearchResult> {
-  const key = fold(query)
+  const key = fold(query.slice(0, MAX_QUERY_LENGTH))
   const empty: SearchResult = {
     key,
     exact: [],
@@ -178,6 +182,7 @@ export async function search(query: string, limit = 30): Promise<SearchResult> {
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
     .filter(Boolean)
+    .slice(0, MAX_SEARCH_TOKENS)
   const tsquery = terms.map((t) => t + ":*").join(" & ")
   const more = toGroups(prefixRows, new Set(exact.map((g) => g.key)))
 
@@ -229,7 +234,7 @@ export async function getSuggestions(
   query: string,
   limit = 8
 ): Promise<Suggestion[]> {
-  const key = fold(query)
+  const key = fold(query.slice(0, MAX_QUERY_LENGTH))
   if (key.length < 2 || !/[a-z0-9]/.test(key)) return []
   const sql = db()
   const like = escapeLike(key) + "%"
@@ -303,14 +308,18 @@ type TermRow = {
 
 /** All terms whose folded term or alias matches the key — directly or with
  *  spaces dashed, i.e. termSlug(headword) — with their descriptions. */
-export async function getTerm(headwordNorm: string): Promise<TermData[]> {
+export const getTerm = cache(async function getTerm(
+  headwordNorm: string
+): Promise<TermData[]> {
+  const bounded = headwordNorm.slice(0, MAX_QUERY_LENGTH)
+  if (!bounded) return []
   const sql = db()
   const rows = (await sql`
     WITH ${sql.unsafe(TERM_FORMS)}
     SELECT DISTINCT p.term, p.descriptions, p.aliases, p.cross_references, p.redirect_targets
     FROM philosophy_terms p
     JOIN term_forms f ON f.term = p.term
-    WHERE f.key = ${headwordNorm} OR replace(f.key, ' ', '-') = ${headwordNorm}
+    WHERE f.key = ${bounded} OR replace(f.key, ' ', '-') = ${bounded}
     ORDER BY p.term`) as TermRow[]
   return rows.map((r) => ({
     term: r.term,
@@ -325,15 +334,16 @@ export async function getTerm(headwordNorm: string): Promise<TermData[]> {
     cross_references: r.cross_references.map((c) => c.term),
     redirect_targets: r.redirect_targets,
   }))
-}
+})
 
 /** Headwords starting with the key — fallback suggestions for unknown term slugs. */
 export async function getHeadwordSuggestions(
   headwordNorm: string,
   limit = 12
 ): Promise<string[]> {
-  if (!headwordNorm) return []
-  const like = escapeLike(headwordNorm) + "%"
+  const bounded = headwordNorm.slice(0, MAX_QUERY_LENGTH)
+  if (!bounded) return []
+  const like = escapeLike(bounded) + "%"
   const sql = db()
   const rows = (await sql`
     ${sql.unsafe(SEARCH_ENTRIES)}
