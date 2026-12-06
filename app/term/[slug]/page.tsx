@@ -59,7 +59,7 @@ export async function generateMetadata({
       description: first.descriptions[0]?.definition.replace(/\s+/g, " ").slice(0, 160),
       url: `/term/${encodeURIComponent(termSlug(first.term))}`,
       type: "article",
-      images: ["/og-image.png"],
+      images: [{ url: "/og-image.png", alt: "Sophos baykuş logosu, Sophos yazısı ve Türkçe Felsefe Terimleri Sözlüğü etiketi taşıyan paylaşım kartı" }],
     },
   }
 }

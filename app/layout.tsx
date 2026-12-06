@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: "Sophos",
     locale: "tr_TR",
     url: "/",
-    images: ["/og-image.png"],
+    images: [{ url: "/og-image.png", alt: "Sophos baykuş logosu, Sophos yazısı ve Türkçe Felsefe Terimleri Sözlüğü etiketi taşıyan paylaşım kartı" }],
   },
   twitter: { card: "summary_large_image" },
 }
