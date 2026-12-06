@@ -1,0 +1,106 @@
+<!doctype html>
+<!--
+  Sophos OG card (1200x630). Render with:
+  /Applications/Chromium.app/Contents/MacOS/Chromium --headless \
+    --screenshot=public/og-image.png --window-size=1200,630 \
+    --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=10000 \
+    "file://$PWD/scripts/og-image.html"
+  Colors mirror app/globals.css tokens; fonts match next/font/google usage.
+-->
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: oklch(0.972 0.011 85);
+        --ink: oklch(0.235 0.017 55);
+        --muted: oklch(0.487 0.021 60);
+        --rubric: oklch(0.46 0.145 27);
+        --gold: #e8c47a;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Inter", sans-serif;
+        display: flex;
+        flex-direction: column;
+        padding: 78px 96px 56px;
+      }
+      .mark {
+        display: flex;
+        align-items: center;
+        gap: 44px;
+      }
+      .mark svg { width: 148px; height: 148px; flex: none; }
+      .wordmark {
+        font-family: "Fraunces", serif;
+        font-weight: 600;
+        font-size: 148px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      .rule {
+        width: 620px;
+        height: 7px;
+        background: var(--rubric);
+        border-radius: 4px;
+        margin: 42px 0 38px 192px;
+      }
+      .tagline {
+        margin-left: 192px;
+        font-size: 40px;
+        font-weight: 400;
+        color: var(--muted);
+        letter-spacing: 0.01em;
+      }
+      .tagline strong { color: var(--rubric); font-weight: 500; }
+      footer {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 27px;
+        color: var(--muted);
+      }
+      footer .dot { color: var(--gold); }
+    </style>
+  </head>
+  <body>
+    <div class="mark">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sophos">
+        <defs>
+          <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9a3833" />
+            <stop offset="1" stop-color="#7f2724" />
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#tile)" />
+        <rect x="10" y="10" width="492" height="492" rx="103" fill="none" stroke="#f7f1e6" stroke-opacity="0.22" stroke-width="6" />
+        <path
+          d="M 256 150 C 234 150 212 155 196 166 L 140 102 L 180 214 C 146 244 128 272 128 304 C 128 366 186 410 256 410 C 326 410 384 366 384 304 C 384 272 366 244 332 214 L 372 102 L 316 166 C 300 155 278 150 256 150 Z"
+          fill="#f7f1e6"
+        />
+        <circle cx="204" cy="262" r="46" fill="#7f2724" />
+        <circle cx="308" cy="262" r="46" fill="#7f2724" />
+        <circle cx="204" cy="262" r="15" fill="#e8c47a" />
+        <circle cx="308" cy="262" r="15" fill="#e8c47a" />
+        <path d="M 256 306 L 280 336 L 256 366 L 232 336 Z" fill="#7f2724" />
+      </svg>
+      <div class="wordmark">Sophos</div>
+    </div>
+    <div class="rule"></div>
+    <div class="tagline"><strong>Türkçe</strong> Felsefe Terimleri Sözlüğü</div>
+    <footer>
+      <span><span class="dot">●</span>&nbsp; 6.230 terim</span>
+      <span>sophos.lynicis.dev</span>
+    </footer>
+  </body>
+</html>
