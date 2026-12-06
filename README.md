@@ -8,7 +8,7 @@
 Searchable Turkish philosophy dictionary — 6,230 normalized terms merged from
 REMOVED, with ready-made StarDict, Kobo, Kindle and EPUB builds.
 
-[sophos-tr.lynicis.workers.dev](https://sophos-tr.lynicis.workers.dev)
+[sophos-tr.lynicis.workers.dev](https://sophos.lynicis.dev)
 </div>
 
 ## Status
