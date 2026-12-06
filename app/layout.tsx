@@ -28,9 +28,9 @@ export const metadata: Metadata = {
     siteName: "Sophos",
     locale: "tr_TR",
     url: "/",
-    images: ["/logo.png"],
+    images: ["/og-image.png"],
   },
-  twitter: { card: "summary" },
+  twitter: { card: "summary_large_image" },
 }
 
 export default function RootLayout({
