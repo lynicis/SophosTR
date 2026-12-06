@@ -1,0 +1,13 @@
+# Sophos — Türkçe Felsefe Terimleri Sözlüğü
+
+> Sophos, Türkçe felsefe terimlerini tanımları, yabancı dil karşılıkları ve
+> ilgili maddelerle birlikte sunan çevrimiçi bir başvuru sözlüğüdür. Korpus,
+> Hugging Face'teki açık veri kümesinden normalize edilerek oluşturulmuştur.
+
+Terim sayfaları `https://sophos.lynicis.dev/term/<terim>` adresindedir; çok kelimeli terimlerde boşluklar tireye dönüşür (örn. `/term/saf-akil`).
+
+- [Ana sayfa](https://sophos.lynicis.dev/): arama, rastgele terim ve istatistikler
+- [Alfabetik terim listesi](https://sophos.lynicis.dev/dictionary/sozluk): Türkçe alfabe sırasına göre göz atma
+- [Hakkında, kaynak ve gizlilik](https://sophos.lynicis.dev/hakkinda): sözlüğün kapsamı, kaynak veri kümesi ve katkı yolları
+- [E-okuyucu sözlükleri](https://sophos.lynicis.dev/#indir): StarDict, dictd, Kobo, Kindle MOBI ve EPUB biçimlerinde indirilebilir sözlükler
+- [Veri kümesi](https://huggingface.co/datasets/Lynicis/sophos-tr-dataset): kaynak veri kümesi ve lisans bilgileri

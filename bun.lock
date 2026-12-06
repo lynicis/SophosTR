@@ -30,7 +30,7 @@
         "@types/react-dom": "^19",
         "@vitejs/plugin-react": "^6.3.1",
         "@vitejs/plugin-rsc": "^0.5.41",
-        "cf": "latest",
+        "cf": "^1.0.0-rc.7",
         "eslint": "^10",
         "eslint-config-next": "16.5.0",
         "prettier": "^3.10.1",

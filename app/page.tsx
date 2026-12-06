@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Image from "next/image"
+import Link from "next/link"
 import { ArrowRight, BookOpen, Download } from "lucide-react"
 
 import { SearchBox } from "@/components/search-box"
@@ -218,6 +219,23 @@ export default async function HomePage() {
             </a>
           ))}
         </div>
+      </section>
+      <section className="mt-12 mb-4 rounded-2xl border border-border/80 bg-card/60 p-6">
+        <h2 className="font-serif text-2xl font-semibold tracking-tight">
+          Türkçe felsefe terimleri sözlüğü
+        </h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Sophos, Türkçe felsefe terimlerini tanımları, yabancı dil
+          karşılıkları ve ilgili maddelerle birlikte sunar. Sözlüğün kapsamı,
+          kaynakları ve katkı yolları için{" "}
+          <Link
+            href="/hakkinda"
+            className="text-primary underline underline-offset-4"
+          >
+            hakkında sayfasını inceleyin
+          </Link>
+          .
+        </p>
       </section>
       </div>
     </div>

@@ -7,7 +7,9 @@ import { DictionaryBadge, dictionaryLabel } from "@/components/dictionary-badge"
 import { SearchBox } from "@/components/search-box"
 import { TermLink } from "@/components/term-link"
 import { getDictionary, getEntriesByLetter, getLetterCounts } from "@/lib/db"
-import { firstLetterTab, TURKISH_ALPHABET, trUpperChar } from "@/lib/fold"
+import { trUpperChar } from "@/lib/fold"
+import { dictionaryHref, resolveDictionaryView } from "@/lib/letters"
+import { SITE_URL } from "@/lib/site"
 
 type Params = Promise<{ id: string }>
 
@@ -15,16 +17,24 @@ const PER_PAGE = 50
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Params
+  searchParams: Promise<{ letter?: string; page?: string }>
 }): Promise<Metadata> {
   const { id } = await params
   const dict = await getDictionary(id)
   if (!dict) return { title: "Sözlük bulunamadı" }
+  const view = resolveDictionaryView(
+    await getLetterCounts(),
+    await searchParams,
+    PER_PAGE
+  )
+  const label = dictionaryLabel(dict.id)
   return {
-    title: `${dictionaryLabel(dict.id)} — alfabetik felsefe terim listesi`,
-    description: `Kaynak sözlükten derlenen ${dict.count.toLocaleString("tr-TR")} felsefe terimi; tanımlar için terim sayfalarına gidin.`,
-    alternates: { canonical: `/dictionary/${id}` },
+    title: `${label} — alfabetik felsefe terim listesi`,
+    description: `Türkçe felsefe sözlüğünden ${dict.count.toLocaleString("tr-TR")} terim: ${trUpperChar(view.active)} harfi alfabetik listesi, kısa tanımlar ve yabancı karşılıklar.`,
+    alternates: { canonical: dictionaryHref(id, view.active, view.page) },
   }
 }
 
@@ -40,40 +50,38 @@ export default async function DictionaryPage({
   if (!dict) notFound()
 
   const sp = await searchParams
-  const letterCounts = await getLetterCounts()
-
-  // data-driven letter tabs: Turkish alphabet order, extras appended
-  const counts = new Map<string, number>()
-  for (const { c, n } of letterCounts) {
-    const tab = firstLetterTab(c)
-    counts.set(tab, (counts.get(tab) ?? 0) + n)
-  }
-  const tabs = [...counts.keys()].sort((a, b) => {
-    const ia = TURKISH_ALPHABET.indexOf(a)
-    const ib = TURKISH_ALPHABET.indexOf(b)
-    if (ia === -1 && ib === -1) return a.localeCompare(b, "tr")
-    if (ia === -1) return 1
-    if (ib === -1) return -1
-    return ia - ib
-  })
-
-  const active = sp.letter && counts.has(sp.letter) ? sp.letter : (tabs[0] ?? "")
-  // match both case variants of the letter in the stored headword
-  const chars = active ? [active, trUpperChar(active)] : []
-  const totalPages = Math.max(
-    1,
-    Math.ceil((counts.get(active) ?? 0) / PER_PAGE)
+  const { tabs, active, page, totalPages } = resolveDictionaryView(
+    await getLetterCounts(),
+    sp,
+    PER_PAGE
   )
-  const rawPage = Number(sp.page)
-  const parsedPage = Number.isFinite(rawPage) ? Math.trunc(rawPage) : 1
-  const page = Math.min(Math.max(1, parsedPage), totalPages)
+  // Match both case variants of the letter in the stored headword.
+  const chars = active ? [active, trUpperChar(active)] : []
 
   const { rows } =
     chars.length > 0
       ? await getEntriesByLetter(chars, page, PER_PAGE)
       : { rows: [] }
 
+  const description = `Türkçe felsefe sözlüğünden ${dict.count.toLocaleString("tr-TR")} terim: ${trUpperChar(active)} harfi alfabetik listesi, kısa tanımlar ve yabancı karşılıklar.`
+  const canonicalPath = dictionaryHref(id, active, page)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: `${dictionaryLabel(dict.id)} — ${trUpperChar(active)} harfi`,
+    description,
+    url: `${SITE_URL}${canonicalPath}`,
+    isPartOf: { "@type": "WebSite", name: "Sophos", url: SITE_URL },
+  }
+
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <div className="mb-8">
         <SearchBox />
@@ -94,7 +102,7 @@ export default async function DictionaryPage({
         {tabs.map((t) => (
           <Link
             key={t}
-            href={`/dictionary/${id}?letter=${encodeURIComponent(t)}`}
+            href={dictionaryHref(id, t)}
             aria-current={t === active ? "page" : undefined}
             className={
               "flex size-8 items-center justify-center rounded-lg border text-sm font-medium transition-colors " +
@@ -107,6 +115,9 @@ export default async function DictionaryPage({
           </Link>
         ))}
       </nav>
+      <h2 className="mb-3 text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
+        {trUpperChar(active)} ile başlayan terimler
+      </h2>
 
       <ul className="divide-y divide-border/70">
         {rows.map((r) => (
@@ -131,7 +142,7 @@ export default async function DictionaryPage({
         >
           {page > 1 ? (
             <Link
-              href={`/dictionary/${id}?letter=${encodeURIComponent(active)}&page=${page - 1}`}
+              href={dictionaryHref(id, active, page - 1)}
               aria-label="Önceki sayfa"
               className="flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -147,7 +158,7 @@ export default async function DictionaryPage({
           </span>
           {page < totalPages ? (
             <Link
-              href={`/dictionary/${id}?letter=${encodeURIComponent(active)}&page=${page + 1}`}
+              href={dictionaryHref(id, active, page + 1)}
               aria-label="Sonraki sayfa"
               className="flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:text-foreground"
             >
@@ -161,5 +172,6 @@ export default async function DictionaryPage({
         </nav>
       )}
     </div>
+    </>
   )
 }

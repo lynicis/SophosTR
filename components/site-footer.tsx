@@ -38,6 +38,14 @@ export async function SiteFooter() {
           <p className="mb-2 font-medium">Kaynaklar</p>
           <ul className="space-y-1.5 text-muted-foreground">
             <li>
+              <Link
+                href="/hakkinda"
+                className="transition-colors hover:text-foreground"
+              >
+                Hakkında, kaynak ve gizlilik
+              </Link>
+            </li>
+            <li>
               <a
                 href="https://huggingface.co/datasets/Lynicis/sophos-tr-dataset"
                 className="transition-colors hover:text-foreground"

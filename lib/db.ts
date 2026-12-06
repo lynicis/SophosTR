@@ -355,13 +355,15 @@ export async function getHeadwordSuggestions(
   return rows.map((r) => r.headword)
 }
 
-export async function getLetterCounts(): Promise<{ c: string; n: number }[]> {
+export const getLetterCounts = cache(async function getLetterCounts(): Promise<
+  { c: string; n: number }[]
+> {
   const rows = await db()`
     SELECT substr(term, 1, 1) AS c, COUNT(*)::int AS n
     FROM philosophy_terms
     GROUP BY 1`
   return rows as { c: string; n: number }[]
-}
+})
 
 export async function getEntriesByLetter(
   chars: string[],
@@ -390,10 +392,25 @@ export async function getEntriesByLetter(
   return { total: count, rows }
 }
 
-/** Canonical headwords for the sitemap (one URL per term). */
-export async function getSitemapTerms(): Promise<string[]> {
-  const rows = (await db()`SELECT term FROM philosophy_terms ORDER BY sort_order`) as {
-    term: string
+/** Which of these headwords (or aliases) resolve to a term page, keyed by `fold()`. */
+export async function resolveHeadwords(names: string[]): Promise<Set<string>> {
+  const keys = [...new Set(names.map((n) => fold(n)).filter(Boolean))]
+  if (keys.length === 0) return new Set()
+  const sql = db()
+  const rows = (await sql`
+    WITH ${sql.unsafe(TERM_FORMS)}
+    SELECT DISTINCT f.key FROM term_forms f
+    WHERE f.key = ANY(${keys}) OR replace(f.key, ' ', '-') = ANY(${keys})`) as {
+    key: string
   }[]
+  return new Set(rows.map((r) => r.key))
+}
+
+/** Sitemap headwords: entries with a definition; redirect-only stubs are 308s. */
+export async function getSitemapTerms(): Promise<string[]> {
+  const rows = (await db()`
+    SELECT term FROM philosophy_terms
+    WHERE jsonb_array_length(coalesce(descriptions, '[]')) > 0
+    ORDER BY sort_order`) as { term: string }[]
   return rows.map((r) => r.term)
 }

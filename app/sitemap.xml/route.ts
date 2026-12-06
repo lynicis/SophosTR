@@ -4,10 +4,14 @@ import { SITE_URL } from "@/lib/site"
 
 export async function GET() {
   const [dicts, terms] = await Promise.all([getDictionaries(), getSitemapTerms()])
+  const termUrls = [...new Set(terms.map((term) => termSlug(term)))].map(
+    (slug) => `${SITE_URL}/term/${encodeURIComponent(slug)}`
+  )
   const urls = [
     `${SITE_URL}/`,
+    `${SITE_URL}/hakkinda`,
     ...dicts.map((d) => `${SITE_URL}/dictionary/${d.id}`),
-    ...terms.map((t) => `${SITE_URL}/term/${encodeURIComponent(termSlug(t))}`),
+    ...termUrls,
   ]
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
