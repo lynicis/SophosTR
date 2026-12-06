@@ -36,16 +36,6 @@ export async function SiteFooter() {
           <ul className="space-y-1.5 text-muted-foreground">
             <li>
               <a
-                href="https://github.com/lynicis/SophosTR-dataset"
-                className="transition-colors hover:text-foreground"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                SophosTR veri seti
-              </a>
-            </li>
-            <li>
-              <a
                 href="https://huggingface.co/datasets/Lynicis/sophos-tr-dataset"
                 className="transition-colors hover:text-foreground"
                 target="_blank"
