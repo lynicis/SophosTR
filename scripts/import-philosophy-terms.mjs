@@ -1,15 +1,13 @@
-// Import the normalized terms JSONL into the Neon Postgres database:
+// Import the normalized terms into the Neon Postgres database:
 // schema + rows + locally computed pgvector embeddings (multilingual-e5-small).
 //
-//   node --env-file=.env.local scripts/import-philosophy-terms.mjs \
-//     source/philosophy_terms_words_normalized.jsonl
+//   node --env-file=.env.local scripts/import-philosophy-terms.mjs <terms file>
 //
-// Rebuilds public.philosophy_terms from the file; does not touch entries or
-// anonymous_concepts.
+// The input is either the dataset's JSONL export or the Hugging Face
+// dataset's JSON array (data/sample.json). Rebuilds public.philosophy_terms.
 
 import { neon } from "@neondatabase/serverless"
-import { open } from "node:fs/promises"
-import { createInterface } from "node:readline"
+import { readFile } from "node:fs/promises"
 
 const jsonlPath = process.argv[2]
 if (!jsonlPath) {
@@ -52,33 +50,31 @@ CREATE INDEX idx_philosophy_terms_search ON philosophy_terms USING gin (search)`
 
 const COLUMNS = ["term", "descriptions", "aliases", "cross_references", "redirect_targets", "in_other_langs", "original_terms", "record_ids"]
 
-console.log("Reading JSONL…")
+console.log("Reading terms…")
+const raw = await readFile(jsonlPath, "utf8")
+// accepts the JSONL export, or the Hugging Face dataset's JSON array (data/sample.json)
+const rows = raw.trimStart().startsWith("[")
+  ? JSON.parse(raw)
+  : raw.split(/\r?\n/).filter((l) => l.trim()).map((line, i) => {
+      try {
+        return JSON.parse(line)
+      } catch (e) {
+        throw new Error(`Invalid JSON at line ${i + 1}: ${e.message}`)
+      }
+    })
 const terms = []
 const seen = new Set()
-const handle = await open(jsonlPath)
-try {
-  const lines = createInterface({ input: handle.createReadStream(), crlfDelay: Infinity })
-  for await (const line of lines) {
-    if (!line.trim()) continue
-    let row
-    try {
-      row = JSON.parse(line)
-    } catch (e) {
-      throw new Error(`Invalid JSON at line ${terms.length + 1}: ${e.message}`)
-    }
-    for (const col of COLUMNS) {
-      if (!(col in row)) throw new Error(`Missing "${col}" at line ${terms.length + 1}`)
-    }
-    if (typeof row.term !== "string" || !row.term.trim()) throw new Error(`Empty term at line ${terms.length + 1}`)
-    if (seen.has(row.term)) throw new Error(`Duplicate term at line ${terms.length + 1}: ${row.term}`)
-    seen.add(row.term)
-    // denormalized text columns for search: full-text index, snippets, embeddings
-    row.definitions_text = row.descriptions.map((d) => d.description).join("\n")
-    row.aliases_text = row.aliases.map((a) => a.term).join(" ")
-    terms.push(row)
+for (const [i, row] of rows.entries()) {
+  for (const col of COLUMNS) {
+    if (!(col in row)) throw new Error(`Missing "${col}" at entry ${i + 1}`)
   }
-} finally {
-  await handle.close()
+  if (typeof row.term !== "string" || !row.term.trim()) throw new Error(`Empty term at entry ${i + 1}`)
+  if (seen.has(row.term)) throw new Error(`Duplicate term at entry ${i + 1}: ${row.term}`)
+  seen.add(row.term)
+  // denormalized text columns for search: full-text index, snippets, embeddings
+  row.definitions_text = row.descriptions.map((d) => d.description).join("\n")
+  row.aliases_text = row.aliases.map((a) => a.term).join(" ")
+  terms.push(row)
 }
 console.log(`Parsed ${terms.length} terms`)
 
