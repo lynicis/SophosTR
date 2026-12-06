@@ -57,13 +57,15 @@ export default async function HomePage() {
   const [stats, wordOfDay] = await Promise.all([getStats(), getWordOfDay()])
 
   return (
-    <div className="mx-auto max-w-5xl px-4 sm:px-6">
-      {/* Hero */}
-      <section className="relative pt-16 pb-12 text-center sm:pt-24">
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-primary/[0.07] via-primary/[0.02] to-transparent"
-        />
+    <div className="relative">
+      {/* brand wash behind the hero — full-bleed from just below the header */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-primary/[0.07] via-primary/[0.02] to-transparent"
+      />
+      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+        {/* Hero */}
+        <section className="pt-16 pb-12 text-center sm:pt-24">
         <Image
           src="/icon.svg"
           alt=""
@@ -192,6 +194,7 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+      </div>
     </div>
   )
 }
