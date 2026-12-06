@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Sophos is the website of a Turkish philosophy dictionary ("Sophos — Türkçe Felsefe Terimleri Sözlüğü"): a Next.js App Router site serving one normalized corpus — 6,230 deduplicated terms merged from REMOVED — from a single Neon Postgres table, with exact/prefix/full-text/typo-tolerant/pgvector search and ready-made e-reader dictionary downloads. Live at https://sophos-tr.lynicis.workers.dev. The corpus is REMOVED and REMOVED; the repo has no LICENSE file.
+Sophos is the website of a Turkish philosophy dictionary ("Sophos — Türkçe Felsefe Terimleri Sözlüğü"): a Next.js App Router site serving one normalized corpus — 6,230 deduplicated terms — from a single Neon Postgres table, with exact/prefix/full-text/typo-tolerant/pgvector search and ready-made e-reader dictionary downloads. Live at https://sophos-tr.lynicis.workers.dev. The repo has no LICENSE file.
 
 ## Architecture & Data Flow
 

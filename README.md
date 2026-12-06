@@ -5,8 +5,8 @@
 
 **Türkçe Felsefe Terimleri Sözlüğü**
 
-Searchable Turkish philosophy dictionary — 6,230 normalized terms merged from
-REMOVED, with ready-made StarDict, Kobo, Kindle and EPUB builds.
+Searchable Turkish philosophy dictionary — 6,230 normalized terms,
+with ready-made StarDict, Kobo, Kindle and EPUB builds.
 
 [sophos.lynicis.dev](https://sophos.lynicis.dev)
 </div>
@@ -14,12 +14,12 @@ REMOVED, with ready-made StarDict, Kobo, Kindle and EPUB builds.
 ## Status
 
 Actively maintained personal project; the live site above runs the latest deploy.
-The dictionary content is REMOVED and is intended for
-research and language work — see [Dataset](#dataset).
+The dictionary content is compiled for research and language work — see
+[Dataset](#dataset).
 
 ## Why this exists
 
-Four Turkish philosophy dictionaries, normalized into one deduplicated corpus:
+One normalized, deduplicated corpus:
 aliases and redirects resolved into single terms, `bkz.` cross-references linked,
 multilingual equivalents kept per definition. No other Turkish philosophy
 dictionary ships a machine-readable normalized corpus plus ready-made e-reader
@@ -85,5 +85,4 @@ bun run start:vinext   # serve the production build
 
 The corpus lives in
 [Lynicis/sophos-tr-dataset](https://huggingface.co/datasets/Lynicis/sophos-tr-dataset)
-on Hugging Face. Its definitions are REMOVED;
-the content REMOVED.
+on Hugging Face.

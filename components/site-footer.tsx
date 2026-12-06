@@ -13,7 +13,7 @@ export async function SiteFooter() {
             Sophos
           </p>
           <p className="mt-2 text-muted-foreground">
-            Türkçe felsefe sözlüğünden derlendi. Tanımları REMOVEDREMOVED
+            Türkçe felsefe sözlüğünden derlendi.
           </p>
         </div>
         <div>
@@ -48,8 +48,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-border/70 py-4 text-center text-xs text-muted-foreground">
-        REMOVED; buradaki içerik araştırma ve dil
-        çalışmaları içindir. OCR kaynaklı hatalar olabilir. · Koyu/açık mod için{" "}
+        İçerik araştırma ve dil çalışmaları içindir. · Koyu/açık mod için{" "}
         <kbd className="rounded border border-border px-1">d</kbd>
       </div>
     </footer>
