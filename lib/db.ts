@@ -87,7 +87,7 @@ export async function getDictionary(
 
 export async function getStats() {
   const rows = await db()`
-    SELECT (SELECT COUNT(*) FROM philosophy_terms p CROSS JOIN LATERAL jsonb_array_elements(p.descriptions)) AS entries,
+    SELECT (SELECT COUNT(*)::int FROM philosophy_terms p CROSS JOIN LATERAL jsonb_array_elements(p.descriptions)) AS entries,
            (SELECT COUNT(*)::int FROM philosophy_terms) AS terms,
            (SELECT COALESCE(SUM(jsonb_array_length(value)), 0)::int
               FROM philosophy_terms p CROSS JOIN LATERAL jsonb_each(p.in_other_langs)) AS foreign_terms`
