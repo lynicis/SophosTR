@@ -47,7 +47,7 @@ export async function SiteFooter() {
             </li>
             <li>
               <a
-                href="https://huggingface.co/datasets/Lynicis/sophos-tr-dataset"
+                href="https://huggingface.co/datasets/Lynicis/turkish-philosophy-terms"
                 className="transition-colors hover:text-foreground"
                 target="_blank"
                 rel="noopener noreferrer"

@@ -10,4 +10,4 @@ Terim sayfaları `https://sophos.lynicis.dev/term/<terim>` adresindedir; çok ke
 - [Alfabetik terim listesi](https://sophos.lynicis.dev/dictionary/sozluk): Türkçe alfabe sırasına göre göz atma
 - [Hakkında, kaynak ve gizlilik](https://sophos.lynicis.dev/hakkinda): sözlüğün kapsamı, kaynak veri kümesi ve katkı yolları
 - [E-okuyucu sözlükleri](https://sophos.lynicis.dev/#indir): StarDict, dictd, Kobo, Kindle MOBI ve EPUB biçimlerinde indirilebilir sözlükler
-- [Veri kümesi](https://huggingface.co/datasets/Lynicis/sophos-tr-dataset): kaynak veri kümesi ve lisans bilgileri
+- [Veri kümesi](https://huggingface.co/datasets/Lynicis/turkish-philosophy-terms): kaynak veri kümesi ve lisans bilgileri

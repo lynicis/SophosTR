@@ -52,7 +52,7 @@ export default function AboutPage() {
         </p>
         <p className="mt-3">
           <a
-            href="https://huggingface.co/datasets/Lynicis/sophos-tr-dataset"
+            href="https://huggingface.co/datasets/Lynicis/turkish-philosophy-terms"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary underline underline-offset-4"

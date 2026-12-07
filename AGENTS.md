@@ -7,7 +7,7 @@ Sophos is the website of a Turkish philosophy dictionary ("Sophos — Türkçe F
 ## Architecture & Data Flow
 
 - **Single-table content model.** Everything reads `public.philosophy_terms` (created only by the import script): JSONB columns (`descriptions`, `aliases`, `cross_references`, `redirect_targets`, `in_other_langs`, …) plus derived columns — `definitions_text`/`aliases_text` (denormalized for search/snippets), `sort_order` (Turkish collation), a stored `tsvector` (term+aliases weight A, definitions weight B, GIN-indexed), and `vector(384)` embeddings. There are no other content tables and no migrations framework.
-- **Data flow:** Hugging Face dataset (`Lynicis/sophos-tr-dataset`, JSON array or JSONL) → `scripts/import-philosophy-terms.mjs` (destructive rebuild: `DROP ... CASCADE`, DDL, batched inserts, then local embeddings via `Xenova/multilingual-e5-small`) → `lib/db.ts` queries → async server components. The e-reader artifacts in `public/downloads/` are prebuilt and linked from the homepage; the importer does not generate them.
+- **Data flow:** Hugging Face dataset (`Lynicis/turkish-philosophy-terms`, JSON array or JSONL) → `scripts/import-philosophy-terms.mjs` (destructive rebuild: `DROP ... CASCADE`, DDL, batched inserts, then local embeddings via `Xenova/multilingual-e5-small`) → `lib/db.ts` queries → async server components. The e-reader artifacts in `public/downloads/` are prebuilt and linked from the homepage; the importer does not generate them.
 - **Search pipeline** (`lib/db.ts`): the `TERM_FORMS` CTE emits one folded key per term and per alias; `SEARCH_ENTRIES` joins forms back to the table. Stages: exact key → prefix → full-text (`to_tsquery('simple', …)`, `ts_rank`) → trigram `%` did-you-mean → pgvector cosine (`<=>`, threshold 0.55) for "anlamca benzer terimler". Typeahead (`getSuggestions`) is the same CTE behind `/api/suggest`.
 - **Turkish folding is a two-sided contract.** The SQL `conceptKey` expression must stay in sync with `lib/fold.ts`'s `fold()` (NFD, Turkish `ı/İ` handling, diacritic stripping, `*_\`#` removal). Change one without the other and search keys stop matching.
 - **Rendering:** server components by default, querying the DB directly; only `components/search-box.tsx` and the theme components are `"use client"`. Homepage exports `revalidate = 3600` (ISR).
@@ -29,7 +29,7 @@ bun run typecheck      # tsc --noEmit
 bun run lint           # eslint
 
 curl -L -o /tmp/sample.json \
-  https://huggingface.co/datasets/Lynicis/sophos-tr-dataset/resolve/main/data/sample.json
+  https://huggingface.co/datasets/Lynicis/turkish-philosophy-terms/resolve/main/data/sample.json
 bun run db:import:terms /tmp/sample.json
 
 # workflow tests (needs dev server running + populated DB)

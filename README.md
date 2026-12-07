@@ -41,7 +41,7 @@ bun install
 # fetch the corpus from the Hugging Face dataset (~22 MB JSON array)
 mkdir -p source
 curl -L -o source/sample.json \
-  https://huggingface.co/datasets/Lynicis/sophos-tr-dataset/resolve/main/data/sample.json
+  https://huggingface.co/datasets/Lynicis/turkish-philosophy-terms/resolve/main/data/sample.json
 
 # rebuild public.philosophy_terms: schema, rows, Turkish sort order and
 # locally computed vector(384) embeddings (multilingual-e5-small); takes ~5 min
@@ -84,5 +84,5 @@ bun run start:vinext   # serve the production build
 ## Dataset
 
 The corpus lives in
-[Lynicis/sophos-tr-dataset](https://huggingface.co/datasets/Lynicis/sophos-tr-dataset)
+[Lynicis/turkish-philosophy-terms](https://huggingface.co/datasets/Lynicis/turkish-philosophy-terms)
 on Hugging Face.
